@@ -142,3 +142,22 @@ Betroffene Punkte: 11.23 (OFFEN-PLAN.md:409), 11.13 (OFFEN-PLAN.md:405), 9.15 (O
   11.23b-Lauf trifft damit eine andere Ausgangslage als der erste. Kein Beweis eines neuen Fehlers, aber
   der Punkt gilt nach dieser Sitzung als **unklar**, nicht als bestanden.
 
+## 7) Ablauf „verbund“ — 18:33:26 bis 18:42:36, 26.12.2026 (Protokoll-Auszug: protokolle/neu-verbund.txt)
+
+Betroffene Punkte: 5.12 (OFFEN-PLAN.md:110), 6.1c, 6.3c, 6.10 (Verbund, Abschnitt 6).
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| vor, 6.3c, 6.10, loesen, 6.3c-ab, weg | bestanden | „OK 6.3c … OK weg“; innen: „gegenstelle: gekoppelt mit ultar-pruef OK“, „Ende-zu-Ende verschlüsselt“ gesehen, „Abgewiesen“-Hinweis und „Noch kein Gerät gekoppelt“ erreicht |
+| **5.12-b** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 5.12-b“ in der Ergebnisspalte; der Abschnitt „Datei an Gegenstelle“ ist damit auch ueber den Verbundweg nicht durchgekommen — Punkt 5.12 bleibt offen |
+| **6.1c** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 6.1c“; Einzelheit oberhalb des Auszugs nicht sichtbar |
+
+- Gegenstelle laeuft auf dem Geraet selbst (Skript /boot/efi/ultar/geraet/geraet-gegenstelle.sh); koppeln
+  mit Zahl, abweisen, entfernen, Verbund aus — alles gruene Belege oben.
+- Kleinere Unsauberkeit im Test selbst: Aufräum-Befehl `find /data -name "Gruss*.txt" ... -delete` brachte
+  rc 1 und die find-Hilfseite (unvollstaendiger Befehl im Ablauf), Abschnitt „weg“ wertete trotzdem OK.
+- **5.12 (OFFEN-PLAN.md:110): weiterhin offen.** Wie im frueheren Stand (PLAN.md) fehlt ein gruerner
+  Durchgang „Schick diese Datei an …“ ueber das echte Fenster „Dateien“; heutiger Anlauf brach ab.
+  Ursache (vermutet): dasselbe Datei-/Auswahlfenster-Verhalten wie bei 9.6d (Systemdateifenster zeigt die
+  erwartete Bestaetigung nicht); Details stehen oberhalb des ausgegebenen Protokollauszugs.
+
