@@ -29,4 +29,27 @@ Betroffene Punkte: 2.6a, 2.6b (OFFEN-PLAN.md:63-64).
 - **befunde: unklar/fehlgeschlagen.** Store-Seite fuer `km-code-craft.codewerk` (System-App) zeigte 40 s lang
   nicht „wurde nicht gefunden“ — entweder laengere Ladezeit oder fehlende Meldung fuer System-Apps.
 - **9.11: unklar.** Nach „Immer erlauben“ kam „Keine Kamera“ nicht binnen 30 s; passt zum Punkt 5.2a
+Protokoll (Auszug, stand-Ausgabe) auch gespeichert: protokolle/neu-store.txt.
+
+## 2) Ablauf „fremd“ — 17:14:13 bis 17:41:57, 26.12.2026 (Protokoll: protokolle/neu-fremd.txt)
+
+Betroffene Punkte: 2.23 (OFFEN-PLAN.md:68), 9.6d (OFFEN-PLAN.md:161), dazu 2.21a/3.1 (Bausteine).
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| vor, angebot, zeit, 2.21a, 2.23, 3.1a–c, bereich, zeiten, 2.19, 2.19h, weg, ende | bestanden | Ergebnisspalte: „OK 2.21a“, „OK 2.23“, „OK 2.19h“, „OK weg“ u. a. |
+| **9.6d** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 9.6d“; Abschnitt 17:26:41: „taste strg+o“, dann „warte bekommt nur die hier :: 60 — 'bekommt nur die hier' erschien nicht nach 60.0 s“ |
+| 9.6d-android | fehlgeschlagen (Abbruch) | „ABBRUCH 9.6d-android“ (gleiche Pruefung am Android-Programm) |
+| 3.1 (Baustein android-apps, 887 MiB) | fehlgeschlagen (Abbruch) | „ABBRUCH 3.1“; Abschnitt 17:28:12 nennt nur „BAUSTEIN foreign.android-apps: angeboten ... 887 MiB“, naechster Protokolleintrag erst 17:41:55 („ende“) — Lauf nicht innerhalb der Frist fertig |
+
+- **2.23: bestanden.** „OK 2.23“ — Geraetseite (fertiges Startabbild, Fenstertitel, Geratesprache) erneut
+  erfuellet; offen bleibt laut OFFEN-PLAN.md:68 nur die neue Store-Lieferung (Inhaberarbeit).
+- **9.6d: fehlgeschlagen.** Wieder dasselbe Bild wie im frueheren Lauf (g1-fremd.txt:310-318, PLAN.md):
+  das GTK4-Programm zeigt nach Strg+O die Bestaetigung ueber das Systemdateifenster nicht.
+  Ursache (vermutet): die im OFFEN-PLAN.md:161 gemeldete Behebung („eigenes leeres Fenster“, „Haengen nach
+  Abbrechen“) ist in diesem Paket noch nicht enthalten bzw. wirkt am G1 nicht — Pruefung haengt an der
+  Textstelle „bekommt nur die hier“, nicht am Oeffnen selbst (Oeffnen lief, Foto 9.6d-gtk4 gemacht).
+- **3.1: unklar/fehlgeschlagen.** Der 887-MiB-Baustein wurde als „angeboten“ gemeldet, der Lauf kam nicht
+  zum Abschluss. Ursache (vermutet): Downloadszeit/Spekulantenfrist des Abschnitts; kein Hinweis auf einen
+  Fehler des Baustein-Einbaus selbst. 2.21a (253-MiB-Baustein) war zuvor „OK“.
 
