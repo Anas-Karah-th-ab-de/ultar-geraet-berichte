@@ -206,3 +206,24 @@ Betroffene Punkte: 9.6a (OFFEN-PLAN.md:160), 9.9c, 5.2b, 5.7, 9.3/9.3a/9.21 (Fre
   Gegenstelle/freigegebene Ordner, die der verbund-Lauf vorher zurueckgebaut hat („Der Verbund ist aus“);
   ohne laufenden Verbund keine Freigaben zu sehen. Wiederholung nach verbund-an ware nuetzlich.
 
+## 10) Ablauf „bluetooth“ — 19:25:44 bis 19:32:51, 26.12.2026 (Protokoll-Auszug: protokolle/neu-bluetooth.txt)
+
+Betroffen: Bluetooth-Kopplungspunkte (Pruefgeraet ESP32-S3 als Funk-Tastatur; Ablaufkette
+koppeln/tippen/klick/weg/wieder/vergessen/privat/ende).
+
+**Ergebnis: bestanden, komplett.** Kopfzeile: „GUI: ALLES OK (8 Abschnitte)“, Ergebnisspalte:
+„OK koppeln / OK tippen / OK klick / OK weg / OK wieder / OK vergessen / OK privat / OK ende“.
+
+Einzelbelege:
+- Koppeln mit Zahl: „Tippe 537678 auf Ultar-Pruef-Funk, dann Enter“, danach „verbunden=1 verschluesselt=1“.
+- Schreiben ueber Funk: „esp BT T unter anderer Adresse 340“ -> „warte unter anderer Adresse 340: ja (1 unter
+  anderer Adresse 340)“ im Texteditor.
+- Trennen/Verbinden mit einem Klick und Autoverbindung nach Aus-/Einschalten: „Gekoppelt - zum Verbinden
+  klicken“ -> „Verbunden - zum Trennen klicken“.
+- Vergessen und Neukoppeln mit Frage statt Zahl: Abschnitt „vergessen“ OK.
+- Privat-Adresse: drei Adressen im Lauf („adresse=privat … adressen=1/2/3“), Tastatur bleibt dasselbe Geraet.
+- Ende: Kopplung beiderseits entfernt, Pruefgeraet in Werkszustand („esp BT ADRESSE fest“, „esp U 0 -> OK“).
+
+Bemerkung: Das Pruefgeraet haengt automatisierbar am Geraet (esp-Befehle ueber die Kette) — dieser Lauf
+benoetigte **keine Handarbeit**, anders als die in AUFTRAG.md:18 genannten Faelle.
+
