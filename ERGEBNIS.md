@@ -185,3 +185,24 @@ Betroffene Punkte: 5.2a, 5.3b, 5.3c, 5.10, 5.12, 5.14c (OFFEN-PLAN.md:104-106, 1
 - Positiv: „OK 5.16“ zweimal („Bericht liegt bei der Person (1778 Byte)“, „die offene .env wurde gefunden“),
   „OK 4.5b“ (Rechnen auf der Grafikeinheit), „OK 5.9 / 5.9-b / 5.3a / 5.4 / 5.5b / 11.24a / 5.1e“.
 
+## 9) Ablauf „dateien“ — 19:11:44 bis 19:25:31, 26.12.2026 (Protokoll-Auszug: protokolle/neu-dateien.txt)
+
+Betroffene Punkte: 9.6a (OFFEN-PLAN.md:160), 9.9c, 5.2b, 5.7, 9.3/9.3a/9.21 (Freigaben).
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| vor, 9.1, 9.2a, 9.2d, 9.4, 9.8a, 9.8b, 5.2b, 5.7, 9.18, 9.19, 9.9c, weg | bestanden | Ergebnisspalte; 9.9c: „Zustand gut…“, „Ultar OS läuft davon“, „PLATTEN 4 5bdf9b521797d977“ unveraendert (nur ansehen); 5.2b/5.7: OCR-Lauf „test result: ok. 1 passed … finished in 115.15s“ |
+| **9.3, 9.3a** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 9.3“, „ABBRUCH 9.3a“ — freigegebene Ordner (eigenes Geraet / App) |
+| **9.21** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 9.21“ — „Kopplung aufheben“ beendet Freigaben |
+
+- **Tabu-Aspekt notiert (AUFTRAG.md:16):** der Datentraeger-Bericht zeigt zwei NVMe-Platten
+  (CT1000E100SSD8); die nicht-ultar Platte (nvme0n1, Boot Fat + Files Ext4 — Ubuntu-Seite) wurde **nur
+  aufgelistet, nichts geaendert** (Vorher/Nachher-Hash gleich). Kein Kennwert/Geheimnis ausgegeben.
+- **9.6a (fremde verschluesselte Partition): weiterhin nicht geprueft.** Die Liste zeigt auf nvme0n1 nur
+  Ubuntu-Platte tabu, keine andere solche Partition belegt, SD-Leser fehlt — **OFFEN, Handarbeit noetig**.
+- **5.2b bestanden** (Text aus Foto und aus gescannter Seite) — erwaehnenswert, weil dafuer kein Bild-Modell
+  noetig war: OCR laeuft eigener Weg; das Bild-Modell fehlt weiter nur fuer 5.2a-c.
+- 9.3/9.3a/9.21 (Freigaben, OFFEN-PLAN Abschnitt 9/6): Ursache (vermutet) — die Abschnitte brauchen die
+  Gegenstelle/freigegebene Ordner, die der verbund-Lauf vorher zurueckgebaut hat („Der Verbund ist aus“);
+  ohne laufenden Verbund keine Freigaben zu sehen. Wiederholung nach verbund-an ware nuetzlich.
+
