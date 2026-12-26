@@ -53,3 +53,24 @@ Betroffene Punkte: 2.23 (OFFEN-PLAN.md:68), 9.6d (OFFEN-PLAN.md:161), dazu 2.21a
   zum Abschluss. Ursache (vermutet): Downloadszeit/Spekulantenfrist des Abschnitts; kein Hinweis auf einen
   Fehler des Baustein-Einbaus selbst. 2.21a (253-MiB-Baustein) war zuvor „OK“.
 
+## 3) Ablauf „medien“ — 17:42:16 bis 17:47:40, 26.12.2026 (Protokoll-Auszug: protokolle/neu-medien.txt)
+
+Betroffene Punkte: 9.12, 9.14 (OFFEN-PLAN.md:391-392, dort als erledigt vom 25.12. vermerkt),
+5.17 (OFFEN-PLAN.md:115), 11.20 (OFFEN-PLAN.md:184, „Braucht: Hardware“).
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| vor, 9.7a, 9.7c, 11.4, 11.4x, 11.4p, weg | bestanden | Ergebnisspalte: „OK 9.7a“ … „OK weg“; Aufraeumen belegt („geraet-medien: entfernt: …“) |
+| **11.20 / 11.20b / 11.20k** | **fehlgeschlagen (Abbruch)** | „wget: download timed out“ auf 10.0.2.2:8631/stand, „FEHLER nicht gefunden: Aufträge“; dann „warte Adresse des Druckers :: 30 — erschien nicht nach 30.0 s“ (17:45:41) und „warte Exemplare :: 30 — erschien nicht“ (17:46:34); 11.20k bricht schon am Zaehler ab („vorher: nichts passt auf (\\d+) Aufträge“) |
+| 11.4a | FEHLER | „FEHLER 11.4a“ in der Ergebnisspalte; Einzelheit oben im GUI-Auszug nicht enthalten |
+| 5.17, 9.12, 9.14 | fehlgeschlagen (Abbruch) | „ABBRUCH 5.17 / ABBRUCH 9.12 / ABBRUCH 9.14“ in der Ergebnisspalte; Protokollstellen dieser Abschnitte liegen oberhalb des ausgegebenen Auszugs |
+
+- **11.20 (Drucken): fehlgeschlagen.** Ursache (vermutet): der Ersatzdrucker-Dienst 10.0.2.2:8631 war
+  nicht erreichbar (Time-out gleich im ersten Schritt). Ohnehin „Braucht: Hardware“ laut OFFEN-PLAN.md:184
+  — ein echter Drucker fehlt; der Netzausfall der Gegenstelle erklaert alle drei Abbrueche.
+  Punkt bleibt offen, kein Geraetebefund gegen das Druckwesen selbst.
+- **9.12, 9.14 (zuvor am G1 bestanden, OFFEN-PLAN.md:391-392): heute Abbruch.** Ursache (vermutet):
+  dieselbe abwesende Drucker-Gegenstelle (beide Abschnitte pruefen auch Drucken) — Belegstellen sind im
+  gekuerzten stand-Auszug nicht sichtbar; nach Wiedererreichmachen des Druckers erneut fahren.
+- **5.17 (OFFEN-PLAN.md:115, „in Arbeit“): Abbruch** — erwartet, da die Funktion noch gebaut wird.
+
