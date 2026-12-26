@@ -1,1 +1,20 @@
 [claude-code:unrecognized_model] {"model":"auto","query_source":"sdk"}
+Die Testsitzung ist abgeschlossen. Alle 14 Ablaeufe wurden in der vorgegebenen Reihenfolge am G1 gefahren; Ergebnisse stehen in `ERGEBNIS.md`, Protokoll-Auszuege in `protokolle/neu-*.txt`.
+
+**Kurzfuehrung (Datum 26.12.2026 durchgehend):**
+
+**Verbessert gegenueber dem alten Stand — erstmals mit OK-Zeile am Geraet:**
+- **5.10** („OK 5.10“ + „Ablauf hell.uflow lief zuletzt …“) und **5.12** („OK 5.12“ im ayo-Lauf) — beide Geraetepunkte damit bestanden.
+- **2.23** („OK 2.23“ im fremd-Lauf) bestaetigt; **bluetooth** lief komplett gruen („GUI: ALLES OK (8 Abschnitte)“).
+
+**Fehlschlaege mit Ursache (nicht umgangen):**
+- **2.6a/2.6b:** Fuellmethode `fallocate` auf /data „Function not implemented“ — Testweg selbst ungeeignet, nicht der Store.
+- **9.6d:** erneut „bekommt nur die hier“ nach Strg+O nicht binnen 60 s — Behebung aus OFFEN-PLAN.md:161 am G1-Paket nicht wirksam.
+- **7.20/Tor:** zweiter Abbruch („ABBRUCH tor“), damit auch 5.3c-n offen.
+- **8.5/vpn:** kompletter Lauf an fehlenden Pruefmitteln gescheitert („cp: can't stat …/vpnprobe: No such file“). Vermuetliche Ursache: das Aufräum-`rm -rf` des browser-Laufs kurz zuvor loeschte den Ordner.
+- **wlan:** viel zweimal fehl — PC-seitiger Helferfehler (`bedijnen.py esp(): OSError Exec format error: 'powershell.exe'`), Geraet selbst erreichbar. 4.3c/4.3d/7.24/8.3 bleiben damit ungeprueft.
+
+**Neue Rueckfall-Warnungen:** 11.13 (Kamera-Scan nach „Einmal erlauben“ liefert zweimal in zwei Laeufen keinen Wert), 5.11 („Satz steht nicht im docx“), 1.9, 11.8, 8.2c („aussetzer=1“), 7.10a (im kamera-Lauf gruen, im ober-Lauf rot — zustandsabhaengig), 4.19.
+
+**Verbindung:** kein ssh-Verlust; das Geraet antwortete am Ende („verbindung-ok“). Nicht geprueft werden konnten 3.25, 4.13, 5.14c, 7.7, 7.18 (kein entsprechender Ablauf in dieser Liste) sowie 4.12/9.6a (Handarbeit nach wie vor).
+rc=0

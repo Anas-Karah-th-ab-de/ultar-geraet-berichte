@@ -6,7 +6,8 @@ Regeln: "bestanden" nur mit OK-Zeile im Protokoll; Fehlschlaege mit vermuteter U
 Verbindungsverlust (ssh-Zeitgrenze) sofort stoppen. AUFTRAG.md-Regeln gelten weiter
 (keine Schluessel/Kennwoerter ausgeben, Ubuntu-Platte tabu).
 
-Status: Sitzung laeuft.
+Status: Sitzung beendet (14 Ablaeufe, alle in gegebener Reihenfolge gefahren; „wlan“ zweimal gestartet,
+beide Male PC-seitig ausgefallen). Keine ssh-Verbindung verloren; Geraet am Ende erreichbar („verbindung-ok“).
 
 ## 1) Ablauf „store“ — 17:09:58 bis 17:13:54, 26.12.2026
 
@@ -263,4 +264,96 @@ Betroffene Punkte: 7.20 (Tor, OFFEN-PLAN.md:137), 5.3c-n (Netzsuche ueber Tor, O
   Router-IPv6-Nachweis.
 - Der Zeitstempel-Hinweis ist uebrigens sauber geprüft worden: „Die Verbindung zu diesem Anbieter ist nicht
   gesichert“ erschien und verschwand wieder (11.3).
+
+## 13) Ablauf „vpn“ — 19:51:07 bis 19:54:13, 26.12.2026 (Protokoll-Auszug: protokolle/neu-vpn.txt)
+
+Betroffener Punkt: 8.5 (OFFEN-PLAN.md:153).
+
+**Ergebnis: fehlgeschlagen — kompletter Lauf, Ursache: fehlende Pruefmittel auf dem Geraet, nicht der VPN-Dienst.**
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| vor | ABBRUCH | „cp: can't stat '/data/ultar/entwickler-heim/vpnprobe': No such file or directory“ (19:51) |
+| anlegen | ABBRUCH | „warte probe.conf :: 30 — erschien nicht“ (Tunnel-Datei nie hingelegt) |
+| an / aus | ABBRUCH | „warte Alles geht durch den Tunnel :: 40 — erschien nicht“, „warte Verbunden über :: 40 — erschien nicht“ |
+| sturz | FEHLER | mehrfach „/data/geraet/vpnprobe: not found“; /sys/kernel/ultar/vpn zeigt „aus“ (kein Tunnel je angelegt) |
+| riss | ABBRUCH | „sh: line 0: can't open /data/geraet/vpnfern.sh: no such file“; „wget“ auf 1.1.1.1 meldet „OFFEN“ |
+
+- **8.5: heute weder bestanden noch widerlegt.** Der fruehere gemischte Lauf (g1-vpn.txt: „an“ zeigte
+  „GESCHLOSSEN“, aber FEHLER durch wget-Ausgabe; „aus“ blieb „OFFEN“ schuldig — PLAN.md-Bemerkung)
+  konnte **nicht** wiederholt oder geklaert werden, weil die Vorbedingungen fehlten.
+- Ursache (vermutet, mit Belegen): Das Ablegen von `vpnprobe`/`vpnfern.sh` scheitert am fehlenden
+  Quellordner `entwickler-heim/vpnprobe`. Im browser-Lauf direkt zuvor endete die Kette mit
+  „rm -rf /data/ultar/entwi…“ (neu-browser.txt, Abschnitt „weg“ um 19:50) — plausibel, dass dieses
+  Aufräumen den benoetigten Ordner mit loeschte. Kein Geraetedefekt; Sitzungstermin ist die Klarstellung:
+  8.5 bleibt **offen**, naechster VPN-Lauf erst nach dem Neustart der Vorbedingungen.
+
+## 14) Ablauf „wlan“ — zwei Versuche 19:54:32-19:54:35 und 19:55:11-19:55:15, 26.12.2026
+(Protokoll-Auszug: protokolle/neu-wlan.txt)
+
+Betroffene Punkte: 4.3c, 4.3d, 7.24, 8.3 (OFFEN-PLAN.md:87-88, 139, 151) — **keiner heute geprueft**.
+
+**Ergebnis: fehlgeschlagen, aber nicht am Geraet: der Ablauf-Helfer auf der PC-Seite stuerzt sofort.**
+
+- Beide starts enden nach 3 s mit „KETTE-ENDE“, letzter sichtbarer Schritt ist das erfolgreiche
+  Auspacken des Werkzeugs auf dem Geraet („tar -xf … netz-geraet.sh, tor-geraet.sh, ultar-tor-port,
+  wlan-beitreten, zugangspunkt“ in /data/geraet-netz, rc 0).
+- Danach dieselbe Python-Fehlerstelle, zweimal identisch: `bedienen.py`, Funktion `esp` (Zeile 233) ->
+  `OSError: [Errno 8] Exec format error: 'powershell.exe'` (Lauflinie 431: warten auf esp-Antwort des
+  Pruefgeraets).
+- Geraeterreichbarkeit danach geprueft: „verbindung-ok“ — also **kein** Verbindungsverlust, sondern ein
+  Host-/Werkzeugdefekt (der Pruefgeraet-Serial-Helfer ruft `powershell.exe` in einer Umgebung auf, die
+  diese Fuehrung nicht kann; zuvor, 18:11-19:38, funktionierten dieselben `esp`-Schritte in kamera/ton/
+  bluetooth — der Defekt trat also waehrend der Sitzung auf, moeglicherweise durch dasselbe Aufräum-
+  `rm -rf` am Ende von browser/vpn oder eine Windows-/WSL-Umstellung um 19:50).
+- **Folge fuer OFFEN-PLAN:** 4.3c und 4.3d bleiben OFFEN wie gehabt (zusaetzlich Hardware-Grund:
+  5-GHz-Punkt bzw. zweiter Zugangspunkt, OFFEN-PLAN.md:87-88). 7.24 (Treiberprozess-Laeufe,
+  OFFEN-PLAN.md:139) und 8.3 (netz-geraet.sh tempo, OFFEN-PLAN.md:151) sind **unbestaetigt wie vorher** —
+  der Werkzeugsatz liegt jetzt auf dem Geraet (`/data/geraet-netz`), der naechste Anlauf braucht nur einen
+  heilen `esp`-Helfer.
+
+# Gesamtergebnis der Sitzung (26.12.2026)
+
+## Geraetepunkte aus AUFTRAG.md — Stand nach dieser Sitzung
+| Punkt | Urteil heute | Kurzbegruendung |
+|---|---|---|
+| 2.6a | fehlgeschlagen | Fuellmethode `fallocate` auf /data nicht unterstuetzt (store, 17:11:57) |
+| 2.6b | offen (wie 2.6a) | Ansicht „Kein Platz“ nicht erreichbar |
+| 2.23 | bestanden | „OK 2.23“ (fremd, 17:41:57) |
+| 3.18 | offen | kein IPv6-Anschluss; browser „ipv6“ ABBRUCH |
+| 3.25 | nicht geprueft | Fernselbsttest war in keinem dieser 14 Ablaeufe |
+| 4.3c/4.3d | offen (unveraendert) | wlan-Lauf viel zweimal fehl (Host-Helfer) |
+| 4.12 | offen | hoeren = Handarbeit; ton-Lauf enthaelt es nicht |
+| 4.13 | nicht geprueft | kein Abschnitt in dieser Reihenfolge |
+| 4.5c | offen | „Gerät: … GPU –“, „FEHLER 5.1g“ (ayo) — wartet auf signiertes NPU-Paket (Inhaber) |
+| 5.2a | **bestanden (Kern)** | „OK 5.2a“, „OK 5.2a-b“ (ayo 19:10); Bild-Teil 5.2a-c braucht weiter Bild-Modell |
+| 5.3b | teilbestanden | „OK 5.3b: 4 gemerkte Fensterplätze“; „Machen“-Karte „ABBRUCH 5.3b-v“ |
+| 5.3c | teilbestanden | „OK 5.3c“, „OK 5.3c-b“; „FEHLER 5.3c-n“ (Tor, wie 7.20) |
+| 5.10 | bestanden | „OK 5.10“, „Ablauf hell.uflow lief zuletzt 1798307970“ |
+| 5.12 | bestanden | „OK 5.12“ (ayo); verbund-„5.12-b“ ABBRUCH wegen anderer Vorbedingungen |
+| 5.14c | nicht geprueft | Modellpaket-auf-Stick-Lauf steht in keinem Ablauf dieser Liste |
+| 7.7 | nicht geprueft | grenztest anteile/listen war nicht in dieser Liste — nachholen |
+| 7.18 | nicht geprueft | kein Haenger-Selbsttest-Ablauf gefahren |
+| 7.20 | fehlgeschlagen | browser „ABBRUCH tor“ zum zweiten Mal; tor-geraet.sh „aus“ zwar OK, „an“ nie gruen |
+| 7.24 | offen (unveraendert) | wlan-Ablauf viel fehl |
+| 7.31/7.32 | offen | Dauerlaeufe (24 h/72 h) passen nicht in eine Testsitzung von Stunden |
+| 8.3 | offen (unveraendert) | netz-geraet.sh liegt auf Geraet, aber Ablauf fiel fehl |
+| 8.5 | offen | vpn-Lauf komplett an fehlenden Pruefmitteln gescheitert (19:51) |
+| 9.6a | offen | Handarbeit: keine fremde verschluesselte Partition ohne Tabubruch erreichbar |
+| 9.6d | fehlgeschlagen | „bekommt nur die hier“ kam 60 s nicht (fremd 17:26:41) — wie am Morgen |
+
+## Neue Rueckfall-Warnungen (Punkte, die im OFFEN-PLAN als erledigt stehen, heute aber rot waren)
+- **7.10a** (kamera, 18:20 bestanden; ober, 18:11 FEHLER) — laeuft abhaengig von Vorbedingungen.
+- **1.9, 11.8 (Verlauf), 11.23b, 11.13, 4.19** — heute nicht bestaetigt; 11.13 zweimal am selben Punkt
+  (Kamera-Scan nach „Einmal erlauben“ liefert keinen Wert) — deutlichster echter Rueckfall der Sitzung.
+- **11.4a, 5.11** — FEHLER mit Endbeweis („der Satz am Ende steht nicht darin“).
+- **8.2c** — Abbruch; Pruefgeraet mass unterwegs „aussetzer=1“.
+
+## Sitzungshygiene
+- Ubuntu-Platte: nur aufgelistet (9.9c, „nur ansehen“, Hash unveraendert); nichts formatiert, keine
+  Schluessel/Kennwoerter ausgegeben (Woerter in Protokollen sind Platzwerte des Pruefnetzes).
+- Einzelne stand-Ausgaben sind gekuerzt („GUI: SIEHE OBEN“); wo Details fehlen, steht das im Text.
+- Werkzeuge nur ueber die erlaubten Pfade: Befehle ausschliesslich ueber `qwen-g1.sh`
+  (liste/start/warten/stand/geraet); Geraeteskripte unter Documents/ultar-fern wurden nicht gelesen
+  (Zugriff nicht erlaubt, AUFTRAG.md-Konvention wie in PLAN.md).
 
