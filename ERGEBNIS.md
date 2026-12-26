@@ -100,3 +100,25 @@ OFFEN-PLAN.md unter „Erledigt“ (Zeilen 255, 360, 399, 403-406, 267, 321), al
 - **1.9 und 11.8 (Verlauf) heute nicht bestaetigt** — Rueckfall-Warnung fuer die Erledigt-Eintraege
   (OFFEN-PLAN.md:255, 403); Ursache unklar, Textstellen („leiste …“, „besuch da“) erscheinen nicht.
 
+## 5) Ablauf „kamera“ — 18:11:43 bis 18:20:24, 26.12.2026 (Protokoll-Auszug: protokolle/neu-kamera.txt)
+
+Betroffene Punkte: 4.19, 9.11, 11.13, 6.13 (OFFEN-PLAN.md:318, 390, 405, 125), 7.10a, 5.17.
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| da, **7.10a**, **9.11**, 4.1c, code, 6.13, ende | bestanden | „OK 7.10a“, „OK 9.11“, „OK 6.13“; Kamera-Lauf innen: „KAMERA: 117 pictures decoded (14.6/s), 0 not … KAMERA: ALLES OK“; Pruefhandy-Kopplung sauber entfernt („weg Pruefhandy: ja“, „Der Verbund ist aus“) |
+| 5.17 | Abbruch (erwartet) | „ABBRUCH 5.17“ — Funktion laut OFFEN-PLAN.md:115 noch „in Arbeit“ |
+| **4.19** | **fehlgeschlagen (Abbruch)** | Kameratest selbst gruen („KAMERA: ALLES OK“), danach „app camera“ und „warte selbst gebaut :: 20 — erschien nicht nach 20.0 s“ (18:18:19) |
+| **11.13** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 11.13“: App selbst gebaut („MADE-APP: local.lager“ OK), Frage und „Ablehnen“ wirken („Diese App darf die Kamera nicht benutzen.“), doch nach „Einmal erlauben“ kam der Scanwert „4006381333931“ nicht binnen 20 s |
+
+- Wichtig fuer 7.10a: **im kamera-Lauf ist 7.10a bestanden** — der FEHLER im ober-Lauf (Abschnitt 4) ist
+  damit kein genereller Defekt der „Immer erlauben“-Funktion, sondern abhaengig von Reihenfolge/Restzustand.
+  Ebenso 9.11 hier OK, im store-Lauf abgebrochen. Vermerk: Ober-/store-Lauf hinterlassen offenbar einen
+  Kamera-Zustand, der die naive Wiederholung scheitern laesst (oder umgekehrt: kamera-Lauf setzt das Pruefgeraet
+  als Kamera, das dort fehlt).
+- **4.19 und 11.13 (OFFEN-PLAN.md:318, 405, als erledigt 25.12. gemeldet): heute nicht bestaetigt.**
+  Ursache (vermutet): der Pruefgeraet-Code wird nach „Einmal erlauben“ nicht mehr innerhalb der Frist
+  erkannt — entweder aendert der Code (esp-Wert) gerade, oder die Scan-Pipeline des Pakets hat sich
+  verschlechtert. Der Roh-Kameratest (dekodieren 117 Bilder, 0 Fehler) spricht fuer die Kamera selbst;
+  der Abbruch haengt an den Warteschritten der Apps.
+
