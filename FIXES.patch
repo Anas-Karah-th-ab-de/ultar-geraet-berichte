@@ -1,41 +1,24 @@
-diff --git a/system/core/ultar-launcher/src/cell/view.rs b/system/core/ultar-launcher/src/cell/view.rs
-index 0dda260..03d706a 100644
---- a/system/core/ultar-launcher/src/cell/view.rs
-+++ b/system/core/ultar-launcher/src/cell/view.rs
-@@ -294,6 +294,28 @@ fn area_user_db(root: &Path, (uid, gid): (u32, u32)) {
-     }
- }
- 
-+/// A machine id of this cell alone, laid over the area's file like the user databases: the area
-+/// ships its `/etc/machine-id` empty (no identity of the build machine travels with it), and a
-+/// program that falls back to starting a bus of its own then fails with "Invalid machine ID"
-+/// instead of saying that it found no file window (G1 26.12.2026, every start of a Linux program).
-+/// A new random one per cell says nothing about the device and gives the fallback a word to say;
-+/// the portal's bus is untouched. Where the area has no such file, this changes nothing.
-+fn machine_id(root: &Path) {
-+    let mut bytes = [0u8; 16];
-+    let some = rustix::rand::getrandom(&mut bytes, rustix::rand::GetRandomFlags::empty());
-+    if some.ok() != Some(16) {
-+        return; // the app starts without it too
-+    }
-+    let text: String = bytes.iter().map(|b| format!("{b:02x}")).collect::<String>() + "\n";
-+    let own = root.join(".machine-id");
-+    if write_readable(&own, text.as_bytes()).is_err() {
-+        return;
-+    }
-+    for at in ["/etc/machine-id", "/var/lib/dbus/machine-id"] {
-+        let _ = sys_cell::bind(&own, &inside(root, Path::new(at)), BindMode::ReadOnly);
-+    }
-+}
-+
- /// Where the host keeps its name servers (ultar-netd, then the kernel's own DHCP).
- const HOST_RESOLV: [&str; 2] = ["/run/ultar/net/resolv.conf", "/etc/resolv.conf"];
- 
-@@ -342,6 +364,7 @@ pub fn build(plan: &CellPlan) -> Result<(), CellFailure> {
-             plan.identity
-                 .iter()
-                 .for_each(|ids| area_user_db(root, *ids));
-+            machine_id(root);
-         }
-         None => {
-             let var_tmp = mount_point(root, Path::new(VAR_TMP))?;
+diff --git a/platform/ultar-wayland/src/files/mod.rs b/platform/ultar-wayland/src/files/mod.rs
+index 25fe9dc..e26a57f 100644
+--- a/platform/ultar-wayland/src/files/mod.rs
++++ b/platform/ultar-wayland/src/files/mod.rs
+@@ -141,9 +141,17 @@ pub struct Files {
+ impl Files {
+     /// Starts it in the runtime directory `dir`; `None`: the launcher gave no channel, or the app
+     /// has no data directory – the app then runs without the chooser, as before. `windows`: the
+-    /// program is a Windows program.
++    /// program is a Windows program. This bridge only ever runs for a program from another system,
++    /// whose cell always has a channel (src/cellfiles.rs), so a missing one is said out loud too.
+     pub fn start(dir: &Path, windows: bool) -> Option<Self> {
+-        let given = std::env::var(CHANNEL_ENV).ok()?;
++        let given = match std::env::var(CHANNEL_ENV) {
++            Ok(given) => given,
++            Err(_) => {
++                // the toolkit shows its own window then, with an empty folder: the log says why
++                eprintln!("ultar-wayland: no file window of the system: the cell has no channel");
++                return None;
++            }
++        };
+         let files = Self::on(&given, dir, windows);
+         if files.is_none() {
+             // the toolkit shows its own window then, with an empty folder: the log says why
