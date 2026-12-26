@@ -172,10 +172,10 @@ Betroffene Punkte: 5.2a, 5.3b, 5.3c, 5.10, 5.12, 5.14c (OFFEN-PLAN.md:104-106, 1
 | **5.3b Fensterplaetze merken/wiederherstellen** | **teilbestanden** | „OK 5.3b“ und im Endbericht „OK 5.3b Arbeit: 4 gemerkte Fensterplätze“; aber Vorschlagskarte „Machen“: „ABBRUCH 5.3b-v“, am Ende steht „assistant.suggest … false“ — der eigentliche Knopf ist damit weiter ungeprueft (OFFEN-PLAN.md:105) |
 | **5.3c Dokumente mit Quelle / Netzsuche ueber Tor** | **teilbestanden** | „OK 5.3c“ (Rechnung, Betrag+Seite mit Quelle), „OK 5.3c-b“ (Dokument zu einer Person); „FEHLER 5.3c-n“ — Netzsuche ueber Tor wieder nicht gegruent (wie g1-browser.txt:89-102) |
 | **5.10 Ablauf mit Ausloeser, Frage, zweites Nein** | **bestanden** | „OK 5.10“; Endbericht: „OK 5.10 Ablauf hell.uflow lief zuletzt 1798307970“ (Laufzeit heute); Aufräumen loeschte `flows/hell.*` — Punkt OFFEN-PLAN.md:109 erfuellt |
-| **5.12 „Schick diese Datei an ein Handy, das es nicht gibt“** | **bestanden** | „OK 5.12“ in der Ergebnisspalte (Hinweis: derselbe Test im Ablauf „verbund“ als „5.12-b“ ABBRUCH — dort andere Vorbedichtung, siehe Abschnitt 7) |
+| **5.12 „Schick diese Datei an ein Handy, das es nicht gibt“** | **bestanden** | „OK 5.12“ in der Ergebnisspalte (Hinweis: derselbe Test im Ablauf „verbund“ als „5.12-b“ ABBRUCH — dort andere Vorbedingung, siehe Abschnitt 7) |
 | 5.14c Installation bietet Modell vom Stick | nicht geprueft | kein Abschnitt in diesem Lauf; nur 5.14b-Lieferweg: „OK 5.14b“ (Helfer-Einrichtung in den Einstellungen) |
 
-### Weitere Befunde desselben Laufs (betreffen Erledigt-Eintraege und 4.5c)
+### Weitere Befunde dieses Laufs (betreffen Erledigt-Eintraege und 4.5c)
 - **5.11: fehlgeschlagen.** „ABBRUCH 5.11“ und Endbericht „FEHLER 5.11 helferbrief.docx: der Satz am Ende
   steht nicht darin“ — Anfuegen eines Satzes an ein Dokument scheitert wirklich (nicht nur Dialogzeit).
 - **5.1g: FEHLER** („Womit und wie schnell er rechnet“). Im Lauf: „Gerät: … GPU –“ — der Helfer rechnet
