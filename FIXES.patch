@@ -1,0 +1,32 @@
+diff --git a/system/core/ultar-launcher/src/cell/view.rs b/system/core/ultar-launcher/src/cell/view.rs
+index 0dda260..42438a3 100644
+--- a/system/core/ultar-launcher/src/cell/view.rs
++++ b/system/core/ultar-launcher/src/cell/view.rs
+@@ -294,6 +294,27 @@ fn area_user_db(root: &Path, (uid, gid): (u32, u32)) {
+     }
+ }
+ 
++/// A machine id of this cell alone, laid over the area's file like the user databases: the area
++/// ships its `/etc/machine-id` empty (no identity of the build machine travels with it), and a
++/// program that falls back to starting a bus of its own then fails with "Invalid machine ID"
++/// instead of saying that it found no file window (G1 26.12.2026, every start of a Linux program).
++/// A new random one per cell says nothing about the device and gives the fallback a word to say;
++/// the portal's bus is untouched. Where the area has no such file, this changes nothing.
++fn machine_id(root: &Path) {
++    let mut bytes = [0u8; 16];
++    if rustix::rand::getrandom(&mut bytes, rustix::rand::GetRandomFlags::empty()).ok() != Some(16) {
++        return; // the app starts without it too
++    }
++    let text: String = bytes.iter().map(|b| format!("{b:02x}")).collect::<String>() + "\n";
++    let own = root.join(".machine-id");
++    if write_readable(&own, text.as_bytes()).is_err() {
++        return;
++    }
++    for at in ["/etc/machine-id", "/var/lib/dbus/machine-id"] {
++        let _ = sys_cell::bind(&own, &inside(root, Path::new(at)), BindMode::ReadOnly);
++    }
++}
++
+ /// Where the host keeps its name servers (ultar-netd, then the kernel's own DHCP).
+ const HOST_RESOLV: [&str; 2] = ["/run/ultar/net/resolv.conf", "/etc/resolv.conf"];
+ 
