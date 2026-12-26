@@ -243,3 +243,24 @@ Betroffene Punkte: 8.2c (OFFEN-PLAN.md:374), 4.1a, 4.24-Nachbarschaft; 4.12 blei
 - **4.12 (DisplayPort-Ton hoeren, OFFEN-PLAN.md:94): durch diesen Lauf nicht erfasst** — dafuer ist ein Ohr
   am Monitor noetig (Handarbeit, AUFTRAG.md:18); bleibt OFFEN.
 
+## 12) Ablauf „browser“ — 19:38:43 bis 19:50:38, 26.12.2026 (Protokoll-Auszug: protokolle/neu-browser.txt)
+
+Betroffene Punkte: 7.20 (Tor, OFFEN-PLAN.md:137), 5.3c-n (Netzsuche ueber Tor, OFFEN-PLAN.md:106),
+2.10b/2.25/2.26 (schutz/formular/zertifikate), 3.18 (IPv6, OFFEN-PLAN.md:76), 8.6.
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| schutz, formular, zertifikate, ipv6-tunnel, zeitstempel, weg | bestanden | „OK schutz / OK formular / OK zertifikate / OK ipv6-tunnel / OK zeitstempel“; Aufräumen: „tor-geraet: ALLES OK“ (Tor war nie eingestellt), „OBER weg: ALLES OK“ |
+| **tor** | **fehlgeschlagen (Abbruch)** | „ABBRUCH tor“ — wie im frueheren Lauf (g1-browser.txt:89-102: „Tor kommt in diesem Netz nicht hinaus“). Damit bleibt **7.20 offen** und die Vorbedingung fuer **5.3c-n** unerfuellt („FEHLER 5.3c-n“ im ayo-Lauf, Abschnitt 8) |
+| pruefgeraet, heimnetz, immer, router, ipv6, zertifikat | fehlgeschlagen (Abbruch) | „ABBRUCH …“; letzte sichtbare Stelle (19:49): nach „Einmal erlauben“ kam „Probe-Router, verschlüsselt“ nicht binnen 60 s |
+
+- Ursache (vermutet) fuer die sechs Heimnetz-Abbrueche: die Gegenstelle **heimgeraet.py fehlt auf dem
+  Geraet** — Suche nach `heimgeraet*` unter /data und /boot/efi ergab nichts; alle betroffenen Abschnitte
+  sind laut Ablaufliste „Nur mit heimgeraet.py“ gelaufen (ausser „immer“ und „pruefgeraet“, die dieselbe
+  Seite brauchen). Das ist Pruefstands-Vorbereitung, kein Geraetedefekt des Browsers.
+- **3.18 (IPv6 am echten Anschluss, OFFEN-PLAN.md:76):** unveraendert OFFEN — der „ipv6“-Abschnitt
+  (Router-Adressen) brach ab, „ipv6-tunnel“ (Nachbar ohne zweiten Rechner) war OK, ersetzt aber nicht den
+  Router-IPv6-Nachweis.
+- Der Zeitstempel-Hinweis ist uebrigens sauber geprüft worden: „Die Verbindung zu diesem Anbieter ist nicht
+  gesichert“ erschien und verschwand wieder (11.3).
+
