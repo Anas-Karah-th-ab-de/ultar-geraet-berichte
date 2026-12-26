@@ -1,8 +1,8 @@
 diff --git a/system/core/ultar-launcher/src/cell/view.rs b/system/core/ultar-launcher/src/cell/view.rs
-index 0dda260..42438a3 100644
+index 0dda260..03d706a 100644
 --- a/system/core/ultar-launcher/src/cell/view.rs
 +++ b/system/core/ultar-launcher/src/cell/view.rs
-@@ -294,6 +294,27 @@ fn area_user_db(root: &Path, (uid, gid): (u32, u32)) {
+@@ -294,6 +294,28 @@ fn area_user_db(root: &Path, (uid, gid): (u32, u32)) {
      }
  }
  
@@ -14,7 +14,8 @@ index 0dda260..42438a3 100644
 +/// the portal's bus is untouched. Where the area has no such file, this changes nothing.
 +fn machine_id(root: &Path) {
 +    let mut bytes = [0u8; 16];
-+    if rustix::rand::getrandom(&mut bytes, rustix::rand::GetRandomFlags::empty()).ok() != Some(16) {
++    let some = rustix::rand::getrandom(&mut bytes, rustix::rand::GetRandomFlags::empty());
++    if some.ok() != Some(16) {
 +        return; // the app starts without it too
 +    }
 +    let text: String = bytes.iter().map(|b| format!("{b:02x}")).collect::<String>() + "\n";
@@ -30,3 +31,11 @@ index 0dda260..42438a3 100644
  /// Where the host keeps its name servers (ultar-netd, then the kernel's own DHCP).
  const HOST_RESOLV: [&str; 2] = ["/run/ultar/net/resolv.conf", "/etc/resolv.conf"];
  
+@@ -342,6 +364,7 @@ pub fn build(plan: &CellPlan) -> Result<(), CellFailure> {
+             plan.identity
+                 .iter()
+                 .for_each(|ids| area_user_db(root, *ids));
++            machine_id(root);
+         }
+         None => {
+             let var_tmp = mount_point(root, Path::new(VAR_TMP))?;
