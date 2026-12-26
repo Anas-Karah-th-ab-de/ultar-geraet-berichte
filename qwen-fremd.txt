@@ -1,1 +1,20 @@
 [claude-code:unrecognized_model] {"model":"auto","query_source":"sdk"}
+Fertig. Zusammenfassung dieser Sitzung:
+
+## Was am echten G1 gefahren wurde
+Ablauf `fremd` zweimal komplett (26.12.2026, Protokolle in `protokolle/fremd2-*.txt`):
+
+- **Lauf 1 (20:13–20:28):** 15/17 Abschnitte OK — `2.21a`, `2.23`, `3.1a/b/c`, `bereich`, `zeiten`, `2.19` (alle 6 Linux/Windows-Programme mit Fenster), `2.19h` (Ziehen/Menü/Schließen), `3.1` (Block-Einbau jetzt **OK**, aus lokalem Bündelpuffer — kein Netzbedarf). Abbrüche nur bei **`9.6d`** und **`9.6d-android`**.
+- **Lauf 2 (20:41–21:13):** gleiche Abbrüche, zusätzlich **Verbindungsverlust** während `3.1` → `3.1`/`ende` collateral; danach ist das Gerät nicht mehr erreichbar (`ssh …:2222 Connection timed out`, zwei Check-Versuche). Gemäß AUFTRAG-Regel habe ich den Gerätezugriff gestoppt und notiert.
+
+## Fehler, bis zur Quelle verfolgt
+1. **9.6d (GTK4/Qt/Windows kein System-Dateifenster).** Protokoll: „bekommt nur die hier erschien nicht nach 60.0 s"; App-Log: `Gtk-WARNING … Invalid machine ID`. Kausalkette im Quellcode belegt: alter Ultar-Kern ließ `getpeername` Erfolg ohne Adresse melden → Brücke verwirft den Dateien-Kanal (`files/mod.rs` `peer_addr()`-Wache) → kein `DBUS_SESSION_BUS_ADDRESS` → GTK-Fallback ohne Rechner-Kennung → eigenes, leeres Fenster. Die Behebung steckt bereits im Repo (`kernel/ultar-kern/src/uds.rs::name()`); das Gerätepaket (00:30) ist älter als der Quellstand (17:18) — Gerät bestätigt das (String „no file window" im Deployed-Binary fehlt). Qt- und Windows-Teil der Sektion wurden nie erreicht.
+2. **9.6d-android.** Eigentliche Ursache früher als gedacht: `GERAET-EINBAU: FEHLER (keine Datei /data/geraet-fremd/dateiprobe.apk)` — das Prüf-APK fehlt im Bündel (Quelle+`build.sh` sind im Repo; Bereitstellung ist Inhaber-/vmlege-Arbeit). Die Android-Dateiauswahl ist damit **ungeprüft**, nicht widerlegt.
+
+## Geschriebene Aenderungen (ungetestet, nichts committet)
+- `repo/platform/ultar-wayland/src/files/mod.rs`: `Files::start` loggt jetzt auch den Fall „Zelle hat gar keinen Kanal" (vorher stille `?`-Rückgabe) — reine Sichtbarmachung, Verhalten/Schutz unverändert.
+- `repo/tools/geraet-oberflaeche/ablaeufe/fremd.txt`: Header nennt die vier Prüf-APKs ausdrücklich; „vor" listet fehlende Bündeldateien im Protokoll, ohne abzubrechen.
+- **Verworfen:** Idee einer per-Zelle-Machine-Id — hätte dem bestehenden Schutz „no machine identity in the area" (`foreign_android_e2e.rs`) widersprochen.
+
+## Ergebnis
+`ERGEBNIS-FREMD.md` dokumentiert je Fehler Protokollzeile, Ursache, geänderte Datei und was erst mit neuem Paket (+ vollständigem Bündel) prüfbar ist. Offen bleibt außerdem, das Gerät zurückzuholen (Kabel/Netz — Handarbeit); der beim abgebrochenen `ende` possibly stehen gebliebene Store-Bereich konnte nicht mehr aufgeräumt werden.

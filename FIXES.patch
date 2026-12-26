@@ -1,14 +1,15 @@
 diff --git a/platform/ultar-wayland/src/files/mod.rs b/platform/ultar-wayland/src/files/mod.rs
-index 25fe9dc..e26a57f 100644
+index 25fe9dc..36e0eed 100644
 --- a/platform/ultar-wayland/src/files/mod.rs
 +++ b/platform/ultar-wayland/src/files/mod.rs
-@@ -141,9 +141,17 @@ pub struct Files {
+@@ -141,9 +141,18 @@ pub struct Files {
  impl Files {
      /// Starts it in the runtime directory `dir`; `None`: the launcher gave no channel, or the app
      /// has no data directory – the app then runs without the chooser, as before. `windows`: the
 -    /// program is a Windows program.
 +    /// program is a Windows program. This bridge only ever runs for a program from another system,
-+    /// whose cell always has a channel (src/cellfiles.rs), so a missing one is said out loud too.
++    /// whose cell always has a channel (system/core/ultar-launcher/src/cellfiles.rs), so a missing
++    /// one is said out loud too.
      pub fn start(dir: &Path, windows: bool) -> Option<Self> {
 -        let given = std::env::var(CHANNEL_ENV).ok()?;
 +        let given = match std::env::var(CHANNEL_ENV) {
@@ -22,3 +23,24 @@ index 25fe9dc..e26a57f 100644
          let files = Self::on(&given, dir, windows);
          if files.is_none() {
              // the toolkit shows its own window then, with an empty folder: the log says why
+diff --git a/tools/geraet-oberflaeche/ablaeufe/fremd.txt b/tools/geraet-oberflaeche/ablaeufe/fremd.txt
+index ffa75f2..9c4859f 100644
+--- a/tools/geraet-oberflaeche/ablaeufe/fremd.txt
++++ b/tools/geraet-oberflaeche/ablaeufe/fremd.txt
+@@ -1,11 +1,14 @@
+ # Programme aus anderen Systemen: 2.21a, 3.1, 2.19, 2.20, 2.22, 2.23, 3.21, 9.6d (Kapitel docs/technik/apps.md, Skripte tools/foreign/geraet-*.sh).
+ # (Ein Befehl darf 600 s dauern: lange Einbauten warten in Stücken von 400 s, jede weitere Zeile endet sofort, wenn der Einbau fertig ist.)
+-# Vorher das Bündel (linux.tar, android.tar, *.deb, *.msi, *.exe, *.apk, foreigninstall, geraet-*.sh) nach /data/ultar/entwickler-heim/geraet-fremd legen
+-# (vmlege.ps1 <ziel> <ordner> geraet-fremd; 3,8 GB). Reihenfolge einhalten: Ein Bereich lässt sich nur tauschen, solange kein Programm darin steckt.
++# Vorher das Bündel (linux.tar, android.tar, *.deb, *.msi, *.exe, foreigninstall, geraet-*.sh und die vier fertigen
++# Prüf-APKs sprachprobe.apk, asktest.apk, dateiprobe.apk, org.happysanta.gd_29.apk) nach /data/ultar/entwickler-heim/geraet-fremd legen
++# (vmlege.ps1 <ziel> <ordner> geraet-fremd; 3,8 GB). Fehlt eine, sagt es die „vor“-Zeile im Protokoll (G1 26.12.2026: 9.6d-android
++# brach, weil dateiprobe.apk im Bündel fehlte). Reihenfolge einhalten: Ein Bereich lässt sich nur tauschen, solange kein Programm darin steckt.
+ # Nur das Dateifenster noch einmal: die Marken `vor 9.6d-android-vor 9.6d-android 9.6d-vor 9.6d weg` nennen (sie laufen in der Reihenfolge dieser Datei).
+ == vor Anmelden, Bündel an seinen Platz, Skripte dieses Zweigs
+ anmelden
+ root! [ -d /data/geraet-fremd ] || mv /data/ultar/entwickler-heim/geraet-fremd /data/geraet-fremd; chown -R 0:0 /data/geraet-fremd; ls -la /data/geraet-fremd; df -m /data | tail -1
++root for f in linux.tar android.tar sprachprobe.apk asktest.apk dateiprobe.apk org.happysanta.gd_29.apk mousepad.deb x11editor.deb gtk4editor.deb qteditor.deb 7z2409-x64.msi npp.8.7.1.Installer.x64.exe foreigninstall; do [ -f /data/geraet-fremd/$f ] || echo "BÜNDEL: fehlt $f"; done
+ lege foreign/geraet-bausteine.sh foreign/geraet-einbau.sh foreign/geraet-fremd.sh pr-fremd
+ root! cp /data/ultar/entwickler-heim/pr-fremd/geraet-*.sh /data/geraet-fremd/
+ == angebot was der Store anbietet
