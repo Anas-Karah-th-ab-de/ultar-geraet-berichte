@@ -74,3 +74,29 @@ Betroffene Punkte: 9.12, 9.14 (OFFEN-PLAN.md:391-392, dort als erledigt vom 25.1
   gekuerzten stand-Auszug nicht sichtbar; nach Wiedererreichmachen des Druckers erneut fahren.
 - **5.17 (OFFEN-PLAN.md:115, „in Arbeit“): Abbruch** — erwartet, da die Funktion noch gebaut wird.
 
+## 4) Ablauf „ober“ — 17:52:13 bis 18:11:00, 26.12.2026 (Protokoll-Auszug: protokolle/neu-ober.txt)
+
+Betroffene Punkte: 1.9, 7.10a, 11.1, 11.8, 11.12, 11.14, 2.24, 4.24, 2.10b, 7.6a — alle im Zweig
+OFFEN-PLAN.md unter „Erledigt“ (Zeilen 255, 360, 399, 403-406, 267, 321), also Nachpruefe-Lauf.
+
+| Abschnitt (Ergebnisspalte) | Urteil heute | Beleg |
+|---|---|---|
+| 2.10b, 7.6a, 11.12, 11.14, absturz, 2.24, 4.24 | bestanden | „OK 2.10b … OK 4.24“; innen: „OK 7.6a Schlüssel hinzugefügt und wieder entfernt“, „OK 2.24 das Zeitfenster der Updates gilt in der Zeitzone UTC“, „OK 11.14 Termin angelegt und wieder gelöscht“ |
+| **7.10a** | **fehlgeschlagen** | „FEHLER 7.10a 'Immer' für die Kamera gegeben und zurückgenommen: 'kamera immer' kam nicht“; Kette: „ABBRUCH 7.10a“ |
+| **1.9** | **fehlgeschlagen (Abbruch)** | „FEHLER 1.9 Leiste geändert und für die Person gespeichert: 'leiste [0-9a-f]' kam nicht“; Kette: „ABBRUCH 1.9“ |
+| 11.1 | fehlgeschlagen | „FEHLER 11.1“ in der Ergebnisspalte; die inneren Text-Pruefungen („OK 11.1 die fremde Änderung steht noch…“) waren gruen — Fehler steckt in einem anderen Teil des Abschnitts |
+| 11.8 | teilweise fehlgeschlagen | „FEHLER 11.8 Besuch im Verlauf, dann gelöscht: 'besuch da' kam nicht“; Lesezeichen- und Tresor-Pruefungen „OK“ |
+| 1.5 | fehlgeschlagen | „FEHLER 1.5“ in der Ergebnisspalte („Emoji … in Farbe“ innen OK — Fehler anderer Teil) |
+| urteil | fehlgeschlagen | „FEHLER nicht gefunden: OBER nachher: ALLES OK“, „FEHLER GESAMT: 3“ im inneren Bericht; Abschluss-Aufraeumen selbst „ALLES OK“ |
+
+- Auffaellig: der innere Prüfbericht traegt Ereignisstempel **16:56–17:09** — vor Beginn dieses Laufs
+  (17:52). Der Auszug enthaelt also eine fruehere Teilrunde dieses Tages; die Ergebniszeilen der Kette
+  (17:52–18:11) bleiben massgebend. Nicht weiter aufgeklaert (Protokoll der GUI nicht als Datei am Geraet).
+- **7.10a-Kamerafail passt zum store-Lauf (9.11 „Keine Kamera“ kam nicht, dort Zeile 17:13):**
+  zwei unabhaengige Laufe zeigen heute dasselbe Kamera-Permissions-Problem. Punkt 7.10a
+  (OFFEN-PLAN.md:360, als erledigt gemeldet 25.12.) ist damit heute **nicht bestaetigt** —
+  Rueckfall oder Timing; Ursache (vermutet): „Immer erlauben“-Zusage erreicht die Einstellungsseite
+  nicht mehr bzw. Camera-Zustand am G1 (kein/anderes Kamera-Geraet?). naechster camera-Lauf zeigt mehr.
+- **1.9 und 11.8 (Verlauf) heute nicht bestaetigt** — Rueckfall-Warnung fuer die Erledigt-Eintraege
+  (OFFEN-PLAN.md:255, 403); Ursache unklar, Textstellen („leiste …“, „besuch da“) erscheinen nicht.
+
