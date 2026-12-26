@@ -122,3 +122,23 @@ Betroffene Punkte: 4.19, 9.11, 11.13, 6.13 (OFFEN-PLAN.md:318, 390, 405, 125), 7
   verschlechtert. Der Roh-Kameratest (dekodieren 117 Bilder, 0 Fehler) spricht fuer die Kamera selbst;
   der Abbruch haengt an den Warteschritten der Apps.
 
+## 6) Ablauf „personen“ — 18:20:45 bis 18:32:58, 26.12.2026 (Protokoll-Auszug: protokolle/neu-personen.txt)
+
+Betroffene Punkte: 11.23 (OFFEN-PLAN.md:409), 11.13 (OFFEN-PLAN.md:405), 9.15 (OFFEN-PLAN.md:393), 1.6a/b.
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| 1.6a, vorbereiten, 9.15, 11.23d, 1.6b, aufraeumen | bestanden | „OK 1.6a … OK aufraeumen“; „PERSONEN weg: ALLES OK“ |
+| **11.23b** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 11.23b“ in der Ergebnisspalte; Einzelheiten liegen oberhalb des Auszugs |
+| **11.13** | **erneut fehlgeschlagen (Abbruch)** | „ABBRUCH 11.13“: Tabelle einlesen voll gruen („2 Eintraege uebernommen“, „bleiben weg: 4“, „kein Feld: Lieferant“, „2 Eintraege gibt es schon“), aber nach „Einmal erlauben“ fuer die Kamera kam „Gespeichert.“ nicht binnen 40 s („wenn den Code ruhig :: warte Gespeichert. :: 40 — erschien nicht nach 40.0 s“, 18:32:54) |
+
+- **11.13 bestaetigt den Befund aus dem kamera-Lauf (Abschnitt 5):** zwei Laeufe, zweimal derselbe
+  Abbruchspunkt — Kamera-Scan in der selbst gebauten App liefert nach „Einmal erlauben“ keinen Wert.
+  Kein Einzelzufall; Rueckfall gegenueber OFFEN-PLAN.md:405 (erledigt 25.12., Paket 4c2f39bb1).
+- **11.23b (verschluesselte Datensicherung):** OFFEN-PLAN.md:409 beruft sich auf einen G1-Lauf von heute
+  (26.12., Paket 2426825d9) — der lief offenbar vor dieser Sitzung (die stundenlosen 16:5x-Ereignisse).
+  Der erneute Durchgang heute bricht ab. Ursache (vermutet): Restzustand — das Aufraeumen laesst
+  „Ordner Ultar-Backup auf dem Stick und die gebaute App“ ausdruecklich stehen („von Hand“), und ein zweiter
+  11.23b-Lauf trifft damit eine andere Ausgangslage als der erste. Kein Beweis eines neuen Fehlers, aber
+  der Punkt gilt nach dieser Sitzung als **unklar**, nicht als bestanden.
+
