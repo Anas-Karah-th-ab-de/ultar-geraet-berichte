@@ -227,3 +227,19 @@ Einzelbelege:
 Bemerkung: Das Pruefgeraet haengt automatisierbar am Geraet (esp-Befehle ueber die Kette) — dieser Lauf
 benoetigte **keine Handarbeit**, anders als die in AUFTRAG.md:18 genannten Faelle.
 
+## 11) Ablauf „ton“ — 19:33:05 bis 19:38:20, 26.12.2026 (Protokoll-Auszug: protokolle/neu-ton.txt)
+
+Betroffene Punkte: 8.2c (OFFEN-PLAN.md:374), 4.1a, 4.24-Nachbarschaft; 4.12 bleibt davon unberuehrt.
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| da, stecken, sauber, gespraech, 4.1a, ende | bestanden | „OK …“; 4.1a: „MIKROFON: 143568 frames in 3 s, peak 7999, mean 5656.3 / MIKROFON: ALLES OK“; gespraech: „ok da: Ultar-Pruef-HID“  als Gespraechs-Ausgabe, „aussetzer=0“ |
+| **8.2c** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 8.2c“ in der Ergebnisspalte; Einzelheit oberhalb des Auszugs. Im abgespielten Bereich misst das Pruefgeraet einmal **einen Aussetzer**: „esp TON STAND -> OK TON spielt=1 … aussetzer=1“ (19:33-Block, Lautsprecher->Pruef-HID) |
+
+- OFFEN-PLAN.md:374 beruft 8.2c auf einen G1-Lauf vom **26.12. Paket 2426825d9 („N-166“)** — dieser lief vor
+  dieser Sitzung. Der erneute Durchgang heute bricht ab; die gemessene „aussetzer=1“ passt dazu, ist aber im
+  OK-Abschnitt „stecken“ aufgetreten — **kein neuer Bestehensbeweis, Verdacht auf zeitweisen Aussetzer**
+  (Ursache vermutet: Umschalten auf das Pruef-HID-Headset ueber Funk, Pufferung).
+- **4.12 (DisplayPort-Ton hoeren, OFFEN-PLAN.md:94): durch diesen Lauf nicht erfasst** — dafuer ist ein Ohr
+  am Monitor noetig (Handarbeit, AUFTRAG.md:18); bleibt OFFEN.
+

@@ -1,0 +1,670 @@
+diff --git a/apps/ultar-images/src/app_show.rs b/apps/ultar-images/src/app_show.rs
+index cb72b3d..f6f986e 100644
+--- a/apps/ultar-images/src/app_show.rs
++++ b/apps/ultar-images/src/app_show.rs
+@@ -257,7 +257,8 @@ impl ImagesApp {
+             .padding(Padding::all(Space::S8))
+             .gap(Space::S4)
+             .cross(CrossAlign::Center);
+-        let bar = self.ui.add(room, Card::new().flex(row).floating())?;
++        // the bar floats over the picture: glass, so the photo reads through its edge
++        let bar = self.ui.add(room, Card::new().flex(row).glass())?;
+         let pause = if paused {
+             (IconId::Play, "images.show.go_on")
+         } else {
+diff --git a/design/boards/b7.py b/design/boards/b7.py
+index f7de4b8..581fab7 100644
+--- a/design/boards/b7.py
++++ b/design/boards/b7.py
+@@ -4,8 +4,9 @@ from gen import *
+ W, H = 320, 200
+ 
+ def panel(inner, label, role='menu', width=48):
+-    """Menu, context menu and select list: raised panel, line hairline, control radius, the one shadow, padding 4."""
+-    return f'<div role="{role}" aria-label="{plain(label)}" style="width: {g(width)}; padding: {s1}; box-sizing: border-box; border-radius: {r_ctl}; background: {t.raised}; border: {HAIR} solid {t.line}; box-shadow: {t.shadow}; display: flex; flex-direction: column">{inner}</div>'
++    """Menu, context menu and select list: raised glass panel (state.glass_*, state.edge_*),
++    bright hairline, card radius, the one shadow, padding 8."""
++    return f'<div role="{role}" aria-label="{plain(label)}" style="width: {g(width)}; padding: {s2}; box-sizing: border-box; border-radius: {r_card}; background: {t.glass_raised}; border: {HAIR} solid {t.edge}; box-shadow: {t.shadow}; display: flex; flex-direction: column">{inner}</div>'
+ def mitem(label, icon=None, shortcut='', sub=False, danger=False, disabled=False, lit=False, checked=False, slot=True, chevrons=False, a='menu.item', checkable=False):
+     """One command row: height = pointer target, padding 8, slot 16 + 8 for icon or check, shortcut muted at the end,
+     a forward chevron (mirrored with the direction) for a submenu; danger in its colour, disabled as every disabled brick (state token)."""
+@@ -26,8 +27,8 @@ def option(label, chosen=False, lit=False):
+     mark = ic('check', True, t.acctext) if chosen else ''
+     return f'<button role="option" aria-selected="{"true" if chosen else "false"}"{act("select.option", label)} style="height: {tgt}; flex: none; padding: 0 {s2}; box-sizing: border-box; border-radius: {r_ctl}; display: flex; align-items: center; gap: {s2}; background: {t.hover if lit else "transparent"}; font-weight: {w6 if chosen else w4}"><span style="width: {ic_s}; height: {ic_s}; flex: none; display: inline-flex">{mark}</span><span style="flex: 1">{tx(label)}</span></button>'
+ def tooltip(label):
+-    """Tooltip: raised, control_border hairline, padding 4/8, small text, the one shadow. Appears after motion.tooltip_delay."""
+-    return f'<div role="tooltip" style="padding: {s1} {s2}; border-radius: {r_ctl}; background: {t.raised}; border: {HAIR} solid {t.ctl}; box-shadow: {t.shadow}; font-size: {f12}">{tx(label)}</div>'
++    """Tooltip: raised glass, control_border hairline, padding 4/8, small text, the one shadow. Appears after motion.tooltip_delay."""
++    return f'<div role="tooltip" style="padding: {s1} {s2}; border-radius: {r_ctl}; background: {t.glass_raised}; border: {HAIR} solid {t.ctl}; box-shadow: {t.shadow}; font-size: {f12}">{tx(label)}</div>'
+ def caption(s):
+     return f'<div style="font-size: {f12}; color: {t.mute}; font-weight: {w5}">{tx(s)}</div>'
+ def spot(cap, inner, x, y):
+@@ -71,8 +72,8 @@ def phone_sheet():
+     page_ = f'<div style="padding: {s4}">{h2("Pictures")}{sub("12 items")}</div>'
+     return f'<div style="position: relative; width: {g(90)}; height: {g(160)}; overflow: hidden; border-radius: {r_card}; background: {t.ground}; border: {HAIR} solid {t.line}">{page_}<div style="position: absolute; inset: 0; background: {t.scrim}"></div>{sheet_}</div>'
+ def toast():
+-    """Toast: size.toast_width wide, target + 2 x 8 high; raised, card radius, hairline in the tone colour, tone icon 24, action in accent_text 600, close button."""
+-    return (f'<div role="status" style="width: {TOAST_W}; height: {g(12)}; padding: 0 {s3}; box-sizing: border-box; border-radius: {r_card}; background: {t.raised}; border: {HAIR} solid {t.ok}; box-shadow: {t.shadow}; display: flex; align-items: center; gap: {s2}">'
++    """Toast: size.toast_width wide, target + 2 x 8 high; raised glass, card radius, hairline in the tone colour, tone icon 24, action in accent_text 600, close button."""
++    return (f'<div role="status" style="width: {TOAST_W}; height: {g(12)}; padding: 0 {s3}; box-sizing: border-box; border-radius: {r_card}; background: {t.glass_raised}; border: {HAIR} solid {t.ok}; box-shadow: {t.shadow}; display: flex; align-items: center; gap: {s2}">'
+             f'<span style="display: inline-flex; color: {t.ok}">{ic("check")}</span><span style="flex: 1">{tx("3 files moved to the Trash.")}</span>'
+             f'<button{act("toast.action", "Undo")} style="height: {tgt}; padding: 0 {s2}; border-radius: {r_ctl}; color: {t.acctext}; font-weight: {w6}">{tx("Undo")}</button>{ibtn("Close", "close", "toast.close")}</div>')
+ legend = note('Tabs keep the target size and scroll when they do not fit. The scrollbar is 4 wide at 4 from the end edge (12 to grip), control_border at rest, text_muted while hovered or dragged.')
+diff --git a/design/boards/b8.py b/design/boards/b8.py
+index 68eb5b9..bb99d79 100644
+--- a/design/boards/b8.py
++++ b/design/boards/b8.py
+@@ -54,7 +54,7 @@ ctx = panel(mitem(T('shell.apps.menu.open', 'فتح', 'Open'), chevrons=False, s
+             + msep() + mitem(T('shell.apps.menu.unpin', 'إزالة من الشريط', 'Remove from the bar'), slot=False, a='apps.pin') + mitem(T('shell.apps.menu.details', 'التفاصيل في المتجر', 'Details in the Store'), slot=False, a='apps.details')
+             + msep() + mitem(T('shell.apps.menu.uninstall', 'إزالة التطبيق…', 'Remove app…'), slot=False, danger=True, a='apps.uninstall'), T('shell.apps.menu', 'قائمة التطبيق: المتصفح', 'App menu: Browser'), width=56)
+ keys = f'<div style="font-size: {f12}; color: {t.mute}; display: flex; align-items: center; gap: {s2}">{key("Super")}{key("A")}<span>{tx(T("shell.apps.key.open", "يفتح هذه الشبكة", "opens this grid"))}</span>{key("Esc")}<span>{tx(T("shell.apps.key.close", "يغلقها", "closes it"))}</span></div>'
+-grid_sheet = (f'<section role="dialog" aria-label="{S()["apps"]}" style="position: absolute; top: {s6}; bottom: {g(18)}; inset-inline-start: {g(80)}; width: {g(200)}; z-index: 5; border-radius: {r_card}; background: {t.surface}; border: {HAIR} solid {t.line}; box-shadow: {t.shadow}; padding: {s5}; box-sizing: border-box; display: flex; flex-direction: column; gap: {s4}">'
++grid_sheet = (f'<section role="dialog" aria-label="{S()["apps"]}" style="position: absolute; top: {s6}; bottom: {g(18)}; inset-inline-start: {g(80)}; width: {g(200)}; z-index: 5; border-radius: {r_card}; background: {t.glass_surface}; border: {HAIR} solid {t.edge}; box-shadow: {t.shadow}; padding: {s5}; box-sizing: border-box; display: flex; flex-direction: column; gap: {s4}">'
+               f'{sbox(T("shell.apps.search", "ابحث في التطبيقات", "Search apps"), "apps.search")}{cat_tabs()}'
+               + section(T('shell.apps.pinned', 'في الشريط', 'In the bar'), grid_pinned)
+               + section(S()['apps'], all_grid())
+@@ -82,10 +82,10 @@ out('Ultar OS – قائمة النافذة', W, H, files_window(88, 18) + termi
+ # ================= desktop: notification banners and a toast =================
+ begin('Toasts.dc.html')
+ def banner(icon, app, when, title, text, actions, important=False):
+-    """Notification banner (§5.3): top end, size.toast_width, raised, the one shadow; 'important' keeps its tone hairline and stays."""
++    """Notification banner (§5.3): top end, size.toast_width, raised glass, the one shadow; 'important' keeps its tone hairline and stays."""
+     bd = t.warn if important else t.line
+     tag = badge(T('shell.notification.important', 'مهمّ', 'Important'), 'warn', 'warning') if important else ''
+-    return (f'<li role="{"alert" if important else "status"}" style="width: {TOAST_W}; border-radius: {r_card}; background: {t.raised}; border: {HAIR} solid {bd}; box-shadow: {t.shadow}; padding: {s3}; box-sizing: border-box; display: flex; gap: {s3}">'
++    return (f'<li role="{"alert" if important else "status"}" style="width: {TOAST_W}; border-radius: {r_card}; background: {t.glass_raised}; border: {HAIR} solid {bd}; box-shadow: {t.shadow}; padding: {s3}; box-sizing: border-box; display: flex; gap: {s3}">'
+             f'<span style="display: inline-flex; color: {t.warn if important else t.mute}">{ic(icon)}</span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: {s1}">'
+             f'<div style="display: flex; align-items: center; gap: {s2}; font-size: {f12}; color: {t.mute}"><span style="font-weight: {w5}">{tx(app)}</span><span>·</span><span>{tx(when)}</span><span style="flex: 1"></span>{tag}</div>'
+             f'<div style="font-weight: {w6}">{tx(title)}</div><div style="font-size: {f12}; color: {t.mute}">{tx(text)}</div><div style="display: flex; gap: {s2}; padding-top: {s1}">{actions}</div></div>'
+@@ -96,7 +96,7 @@ b2_ = banner('usb', 'الملفات', now, 'تم توصيل ذاكرة USB', 'ج
+ b3_ = banner('battery', 'الطاقة', now, T('shell.notification.battery_low', 'البطارية منخفضة: 9%', 'Battery low: 9%'), T('shell.notification.battery_low_text', 'وصّل الشاحن، أو شغّل وضع التوفير ليدوم الجهاز أكثر.', 'Plug in the charger, or switch to the saver mode to last longer.'),
+              button(T('shell.notification.saver', 'تشغيل وضع التوفير', 'Switch to saver'), 'note.action', name='البطارية منخفضة: تشغيل وضع التوفير'), important=True)
+ stack = f'<ul role="list" aria-label="{T("shell.notification.banners", "إشعارات جديدة", "New notifications")}" style="position: absolute; top: {s4}; inset-inline-end: {s4}; z-index: 6; display: flex; flex-direction: column; gap: {s2}">{b3_}{b1_}{b2_}</ul>'
+-toast = (f'<div style="position: absolute; inset-inline: 0; bottom: {g(18)}; z-index: 6; display: flex; justify-content: center"><div role="status" style="width: {TOAST_W}; height: {g(12)}; padding: 0 {s3}; box-sizing: border-box; border-radius: {r_card}; background: {t.raised}; border: {HAIR} solid {t.ok}; box-shadow: {t.shadow}; display: flex; align-items: center; gap: {s2}">'
++toast = (f'<div style="position: absolute; inset-inline: 0; bottom: {g(18)}; z-index: 6; display: flex; justify-content: center"><div role="status" style="width: {TOAST_W}; height: {g(12)}; padding: 0 {s3}; box-sizing: border-box; border-radius: {r_card}; background: {t.glass_raised}; border: {HAIR} solid {t.ok}; box-shadow: {t.shadow}; display: flex; align-items: center; gap: {s2}">'
+          f'<span style="display: inline-flex; color: {t.ok}">{ic("check")}</span><span style="flex: 1">{tx(T("files.toast.trashed", "نُقلت 3 ملفات إلى سلة المحذوفات.", "3 files moved to the Trash."))}</span>'
+          f'<button{act("toast.action", T("action.undo", "تراجع", "Undo"))} style="height: {tgt}; padding: 0 {s2}; border-radius: {r_ctl}; color: {t.acctext}; font-weight: {w6}">{tx("تراجع")}</button>{ibtn(S()["close"], "close", "toast.close")}</div></div>')
+ legend = (f'<div style="position: absolute; bottom: {g(18)}; inset-inline-start: {s5}; width: {g(80)}; z-index: 6">'
+diff --git a/design/boards/check.py b/design/boards/check.py
+index 54d85e7..11e62a3 100644
+--- a/design/boards/check.py
++++ b/design/boards/check.py
+@@ -26,7 +26,8 @@ class P(HTMLParser):
+         self.colors = {v.lower() for v in T['theme'][theme.name].values()}
+         self.focusables = []
+         st = T['state']
+-        self.overlays = {gen.rgba(c, st[k]) for c in self.colors for k in ('hover_overlay', 'pressed_overlay', 'selection_opacity')}
++        # state overlays plus the glass of floating shell surfaces (state.glass_* fills, state.edge_* borders)
++        self.overlays = {gen.rgba(c, st[k]) for c in self.colors for k in ('hover_overlay', 'pressed_overlay', 'selection_opacity', 'glass_dark', 'glass_light', 'edge_dark', 'edge_light')}
+     def e(self, msg): self.err.append(msg)
+     def style(self, tag, css):
+         for decl in css.split(';'):
+diff --git a/design/boards/gen.py b/design/boards/gen.py
+index 4d754b9..0a7f33e 100644
+--- a/design/boards/gen.py
++++ b/design/boards/gen.py
+@@ -11,7 +11,7 @@ TOK = tomllib.load(open(TOKENS, 'rb'))
+ def px(n):
+     return '%dpx' % n
+ _sp = TOK['space']['values']
+-s1, s2, s3, s4, s5, s6, s7 = [px(v) for v in _sp]          # 4 8 12 16 24 32 48
++s1, s2, s3, s4, s5, s6, s7, *s_more = [px(v) for v in _sp]  # 4 8 12 16 (20) 24 32 48 (64)
+ BASE = _sp[0]
+ def g(n):
+     """Layout length: n units of the base grid (derived: n x space.values[0])."""
+@@ -71,6 +71,12 @@ class Theme:
+         self.shadow = '0 %dpx %dpx rgba(0,0,0,%.2f)' % (_sh['offset_y'], _sh['blur'], alpha)
+         self.scrim = rgba(self.ground, _st['scrim_' + name])   # state.scrim_*: ground laid over what lies behind a dialog
+         self.focus = d[_st['focus_ring']]                       # state.focus_ring names the colour role of the ring
++        # glass (state.glass_*, state.edge_*): the fill share and bright edge of floating shell
++        # surfaces – dock, sheets, menus, toasts; dialogs, the bar and app contents stay solid
++        self.edge = rgba(self.text, _st['edge_' + name])
++        self.glass_bar = rgba(self.bar, _st['glass_' + name])
++        self.glass_surface = rgba(self.surface, _st['glass_' + name])
++        self.glass_raised = rgba(self.raised, _st['glass_' + name])
+ THEMES = {'dark': Theme('dark'), 'light': Theme('light')}
+ class _Cx:
+     name = ''; rtl = True; lang = 'ar'; theme = THEMES['dark']; uid = 0; place = ('', 0)
+@@ -386,7 +392,7 @@ def topbar(app):
+ def dock(running=()):
+     s = S()
+     inner = ibtn(s['apps'], 'grid', 'shell.apps', small=False, big=True) + vsep() + ''.join(tile(i, s[k], 'shell.app', run=dict(running).get(k, 0)) for i, k in APPS) + vsep() + tile('usb', s['usb'], 'shell.drive') + tile('bin', s['trash'], 'shell.trash')
+-    return '<nav aria-label="%s" style="position: absolute; inset-inline: 0; bottom: %s; height: %s; display: flex; justify-content: center; z-index: 4"><div style="display: flex; align-items: center; gap: %s; padding: 0 %s; border-radius: %s; background: %s; border: %s solid %s; box-sizing: border-box; box-shadow: %s">%s</div></nav>' % (L('المرسى', 'Dock'), s3, bar_h, s2, s2, r_card, t.bar, HAIR, t.line, t.shadow, inner)
++    return '<nav aria-label="%s" style="position: absolute; inset-inline: 0; bottom: %s; height: %s; display: flex; justify-content: center; z-index: 4"><div style="display: flex; align-items: center; gap: %s; padding: 0 %s; border-radius: %s; background: %s; border: %s solid %s; box-sizing: border-box; box-shadow: %s">%s</div></nav>' % (L('المرسى', 'Dock'), s3, bar_h, s2, s2, r_card, t.glass_bar, HAIR, t.edge, t.shadow, inner)
+ def titlebar(title, extra=''):
+     """Drawn by the compositor: title in the centre, buttons at the END (decision 3). Not in the Tab order (A37):
+     keyboard reaches them through the window menu and shortcuts (section 5.2)."""
+@@ -401,4 +407,4 @@ def appwindow(title, body, extra='', overlay=''):
+     return '<section aria-label="%s" style="position: absolute; inset: 0; display: flex; flex-direction: column; background: %s">%s%s<div style="flex: 1; display: flex; min-height: 0; position: relative">%s</div></section>' % (plain(title), t.ground, titlebar(title, extra), '', overlay + body)
+ def sheet(label, inner, width, side='end', bottom=True):
+     """Floating sheet of the shell (quick settings, calendar): opens from the bar at the end side."""
+-    return '<section role="dialog" aria-label="%s" style="position: absolute; %s: %s; inset-inline-end: %s; width: %s; z-index: 5; border-radius: %s; background: %s; border: %s solid %s; box-shadow: %s; padding: %s; box-sizing: border-box; display: flex; flex-direction: column; gap: %s">%s</section>' % (plain(label), 'bottom' if bottom else 'top', g(16), s2, g(width), r_card, t.surface, HAIR, t.line, t.shadow, s4, s4, inner)
++    return '<section role="dialog" aria-label="%s" style="position: absolute; %s: %s; inset-inline-end: %s; width: %s; z-index: 5; border-radius: %s; background: %s; border: %s solid %s; box-shadow: %s; padding: %s; box-sizing: border-box; display: flex; flex-direction: column; gap: %s">%s</section>' % (plain(label), 'bottom' if bottom else 'top', g(16), s2, g(width), r_card, t.glass_surface, HAIR, t.edge, t.shadow, s4, s4, inner)
+diff --git a/design/tokens.toml b/design/tokens.toml
+index bc4ccbc..472e04c 100644
+--- a/design/tokens.toml
++++ b/design/tokens.toml
+@@ -4,11 +4,11 @@
+ # No colour, size or radius may be written anywhere else.
+ 
+ [space]            # logical points; nothing else is allowed
+-values = [4, 8, 12, 16, 24, 32, 48]
++values = [4, 8, 12, 16, 20, 24, 32, 48, 64]
+ 
+ [radius]
+-control = 10       # buttons, inputs, list rows
+-card = 14          # cards, windows, sheets
++control = 12       # buttons, inputs, list rows
++card = 20          # cards, windows, sheets, menus, the dock
+ round = 9999       # switches, avatars, pills
+ 
+ [type]
+@@ -143,9 +143,9 @@ app_foreign = "#594E44"
+ 
+ [shadow]                   # the ONE level "floating" (menus, dialogs, sheets, tooltips; CSS: 0 offset_y blur); nothing else casts a shadow
+ offset_y = 12
+-blur = 32
+-alpha_dark = 0.40
+-alpha_light = 0.18
++blur = 36                  # offset_y + blur stays <= 48: the shell's shadow margin (`view/geometry.rs`)
++alpha_dark = 0.34
++alpha_light = 0.14
+ 
+ [state]                    # how interaction states change a widget; the same for every widget
+ disabled_opacity = 0.40    # whole widget
+@@ -154,6 +154,12 @@ pressed_overlay = 0.20
+ selection_opacity = 0.35  # accent behind selected text in a field
+ scrim_dark = 0.60          # ground colour laid over everything behind a dialog or sheet
+ scrim_light = 0.40
++glass_dark = 0.90          # glass: fill share of floating shell surfaces (dock, sheets, menus, toasts)
++glass_light = 0.93         # glass: same in the light theme (wallpaper contrast needs more ink there)
++edge_dark = 0.25           # glass: the fine bright edge = `text` at this share on the outline
++edge_light = 0.14          # glass: same in the light theme
++# glass is a state of floating surfaces, never of system dialogs, the bar or app contents;
++# accessibility.high_contrast paints them all solid (`state.rs` helpers in ultar-ui).
+ focus_ring = "info"        # colour role of the focus ring (DESKTOP-SPEC §3: blue next to the gold)
+ spinner_sweep = 0.75       # share of the circle a progress ring draws
+ busy_segment = 0.33        # share of the track the segment of a busy bar covers
+diff --git a/docs/technik/oberflaeche.md b/docs/technik/oberflaeche.md
+index 4405269..9ed872a 100644
+--- a/docs/technik/oberflaeche.md
++++ b/docs/technik/oberflaeche.md
+@@ -29,6 +29,11 @@ nachahmen, bedienen oder mitlesen.
+ ## Regeln
+ 
+ - Farben, Abstände und Größen kommen aus `design/tokens.toml`, nie aus dem Code.
++- Schwebende Flächen der Hülle sind Glas: Dock, die Blätter der Leiste, Menüs, Toasts, Meldungsbanner,
++  die Schreibtisch-Widgets und die Steuerleiste über dem Bild malen ihre Rollenfläche mit `state.glass_*`
++  und eine feine helle Kante aus `text` mit `state.edge_*` (ein Opt-in in `ultar-ui`: `Card::glass`,
++  dieselben Helfer in `style.rs`). Deckend bleiben: Systemdialoge, Sperre, die Leiste und alles in einem
++  App-Fenster; hoher Kontrast macht jede Glasfläche voll deckend mit `line`-Kante.
+ - Jede Fläche hat Zustände für leer, lädt, Inhalt, Fehler, kein Recht und offline.
+ - Arabisch von rechts nach links ist der erste Testfall.
+ - Ein Schalter, der nichts bewirkt, wird nicht angeboten.
+diff --git a/platform/ultar-desktop/src/lock/view.rs b/platform/ultar-desktop/src/lock/view.rs
+index 8774cd0..ccd70a8 100644
+--- a/platform/ultar-desktop/src/lock/view.rs
++++ b/platform/ultar-desktop/src/lock/view.rs
+@@ -190,6 +190,8 @@ fn waiting_notes(
+                 .padding(Padding::symmetric(Space::S16, Space::S12)),
+             floating: false,
+             raised: false,
++            // the lock screen is a security surface: always solid, never glass
++            glass: false,
+             tone: CardTone::Plain,
+         };
+         let width = fitting(view, CARD_WIDTH);
+diff --git a/platform/ultar-desktop/src/view/apps.rs b/platform/ultar-desktop/src/view/apps.rs
+index 9e1ae2d..b09f356 100644
+--- a/platform/ultar-desktop/src/view/apps.rs
++++ b/platform/ultar-desktop/src/view/apps.rs
+@@ -141,7 +141,7 @@ fn card(ui: &mut ultar_ui::ui::Ui, rect: Rect) -> Result<NodeId, UiError> {
+     let flex = Flex::column()
+         .padding(Padding::all(Space::S24))
+         .gap(Space::S16);
+-    let card = Card::new().floating().flex(flex);
++    let card = Card::new().glass().flex(flex);
+     let root = ui.root();
+     let card = ui.add_sized(root, card, Sizing::width(rect.w).with_height(rect.h))?;
+     ui.set_drop_target(card, true)?;
+diff --git a/platform/ultar-desktop/src/view/calendar.rs b/platform/ultar-desktop/src/view/calendar.rs
+index a3e8bb9..0ec038a 100644
+--- a/platform/ultar-desktop/src/view/calendar.rs
++++ b/platform/ultar-desktop/src/view/calendar.rs
+@@ -117,7 +117,7 @@ fn notes_column(
+     let line = Flex::row().gap(Space::S12).cross(CrossAlign::Center);
+     let head = line.main(MainAlign::SpaceBetween).wrap();
+     let head = view.ui.add(column, head)?;
+-    let title = heading(Label::key("desk.cal.notes"), TypeSize::S17);
++    let title = heading(Label::key("desk.cal.notes"), TypeSize::S20);
+     view.ui.add(head, title)?;
+     let head = view.ui.add(head, line)?;
+     view.ui.add(head, small(Label::key("desk.cal.dnd")))?;
+@@ -328,7 +328,7 @@ fn calendar_column(
+     let titles = view.ui.add_sized(head, Flex::column(), Sizing::grow(1))?;
+     view.ui.add(
+         titles,
+-        heading(Label::data(&calendar::title(month, tr)), TypeSize::S17),
++        heading(Label::data(&calendar::title(month, tr)), TypeSize::S20),
+     )?;
+     let first = Date::new(month.year, month.month, 15).unwrap_or(today.date);
+     view.ui
+@@ -347,7 +347,7 @@ fn calendar_column(
+     view.mark(grid, Target::Days);
+     view.ui.add(
+         column,
+-        heading(Label::key("desk.cal.events"), TypeSize::S15),
++        heading(Label::key("desk.cal.events"), TypeSize::S17),
+     )?;
+     events(view, column, d, today.date, tr)
+ }
+diff --git a/platform/ultar-desktop/src/view/dock.rs b/platform/ultar-desktop/src/view/dock.rs
+index f54111c..8df92e4 100644
+--- a/platform/ultar-desktop/src/view/dock.rs
++++ b/platform/ultar-desktop/src/view/dock.rs
+@@ -187,7 +187,7 @@ pub fn dock(d: &Desktop, look: Look, width: f32, tr: &Translator) -> Result<View
+     let root = ui.root();
+     let card = ui.add_sized(
+         root,
+-        Card::new().flex(flex).dock(),
++        Card::new().flex(flex).dock().glass(),
+         Sizing::AUTO.with_height(f32::from(height)),
+     )?;
+     let mut view = View::new(ui);
+diff --git a/platform/ultar-desktop/src/view/metrics.rs b/platform/ultar-desktop/src/view/metrics.rs
+index dc21702..0f7c979 100644
+--- a/platform/ultar-desktop/src/view/metrics.rs
++++ b/platform/ultar-desktop/src/view/metrics.rs
+@@ -104,9 +104,11 @@ pub fn add(view: &mut View, area: NodeId, d: &Desktop, tr: &Translator) -> Resul
+     let flex = Flex::column()
+         .padding(Padding::all(Space::S16))
+         .gap(Space::S12);
++    // the widget stands on the wallpaper: one of the floating glass surfaces (like the
++    // sheets of the bar), not a solid card of an app
+     let card = view
+         .ui
+-        .add_sized(holder, Card::new().flex(flex), Sizing::width(WIDTH))?;
++        .add_sized(holder, Card::new().glass().flex(flex), Sizing::width(WIDTH))?;
+     let title = TextSpec::new(TypeSize::S15).weight(Weight::Semibold);
+     view.ui.add(
+         card,
+diff --git a/platform/ultar-desktop/src/view/mod.rs b/platform/ultar-desktop/src/view/mod.rs
+index 71810a2..303db06 100644
+--- a/platform/ultar-desktop/src/view/mod.rs
++++ b/platform/ultar-desktop/src/view/mod.rs
+@@ -473,12 +473,12 @@ fn sheet_card(
+     let root = ui.root();
+     let content = match high {
+         None => {
+-            let card = Card::new().floating().flex(flex);
++            let card = Card::new().glass().flex(flex);
+             ui.add_sized(root, card, Sizing::width(width))?
+         }
+         Some(high) => {
+             let size = Sizing::width(width).with_height(high);
+-            let card = ui.add_sized(root, Card::new().floating(), size)?;
++            let card = ui.add_sized(root, Card::new().glass(), size)?;
+             ui.add_sized(card, Scroll::new().flex(flex), Sizing::grow(1))?
+         }
+     };
+diff --git a/platform/ultar-desktop/src/view/note.rs b/platform/ultar-desktop/src/view/note.rs
+index d6d872c..1d75ea6 100644
+--- a/platform/ultar-desktop/src/view/note.rs
++++ b/platform/ultar-desktop/src/view/note.rs
+@@ -70,6 +70,9 @@ pub fn card(
+         flex,
+         floating: style == Style::Banner,
+         raised: style != Style::Banner,
++        // a banner floats over the desktop like the other glass surfaces; the cards inside a
++        // sheet stay solid (one glass layer per level keeps the reading order calm)
++        glass: style == Style::Banner,
+         tone: CardTone::Plain,
+     };
+     let card = view.ui.add_sized(parent, card, Sizing::AUTO)?;
+diff --git a/platform/ultar-desktop/src/view/start.rs b/platform/ultar-desktop/src/view/start.rs
+index 86f77c9..cb1e015 100644
+--- a/platform/ultar-desktop/src/view/start.rs
++++ b/platform/ultar-desktop/src/view/start.rs
+@@ -86,7 +86,7 @@ fn assemble(
+     } else {
+         Sizing::width(rect.w)
+     };
+-    let card = ui.add_sized(root, Card::new().floating().flex(flex), sizing)?;
++    let card = ui.add_sized(root, Card::new().glass().flex(flex), sizing)?;
+     // A pinned app dragged out of its cell may land on another cell or beside it.
+     ui.set_drop_target(card, true)?;
+     ui.set_size(place.surface)?;
+diff --git a/platform/ultar-desktop/tests/boards.rs b/platform/ultar-desktop/tests/boards.rs
+index 92b51a0..30893bb 100644
+--- a/platform/ultar-desktop/tests/boards.rs
++++ b/platform/ultar-desktop/tests/boards.rs
+@@ -178,7 +178,19 @@ fn colours_are_the_boards_token_colours() {
+             role(theme, lit)
+         );
+         let card_inside = pixel(&c, dark_tile.x + 2.0, dark_tile.bottom() + 4.0);
+-        assert_eq!(card_inside, role(theme, ColorRole::Surface));
++        // The sheet card is glass (state.glass_*): the surface colour at that share over the
++        // transparent popup, ±2 for sub-pixel rounding of the blend.
++        let share = if theme == ThemeKind::Dark {
++            ultar_ui::tokens::state::GLASS_DARK
++        } else {
++            ultar_ui::tokens::state::GLASS_LIGHT
++        };
++        let glass = role(theme, ColorRole::Surface)
++            .map(|v| (f32::from(v) * share).round() as u8);
++        assert!(
++            (0..3).all(|i| card_inside[i].abs_diff(glass[i]) <= 2),
++            "{theme:?}: card pixel {card_inside:?} is not the glass fill {glass:?}"
++        );
+     }
+ }
+ 
+diff --git a/platform/ultar-ui/src/widgets/containers.rs b/platform/ultar-ui/src/widgets/containers.rs
+index ca1c523..8b94316 100644
+--- a/platform/ultar-ui/src/widgets/containers.rs
++++ b/platform/ultar-ui/src/widgets/containers.rs
+@@ -321,16 +321,16 @@ impl Row {
+ /// How a card looks (boards).
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+ pub enum CardTone {
+-    /// Surface (or raised) fill, `line` border, radius 12.
++    /// Surface (or raised) fill, `line` border, radius `card`.
+     #[default]
+     Plain,
+     /// Something serious that is about to happen (boards: "what will be erased"): raised
+-    /// fill, a two-border `danger` edge, radius 12; announced as an alert.
++    /// fill, a two-border `danger` edge, radius `card`; announced as an alert.
+     Danger,
+     /// A bar or sidebar region: `bar` fill, no radius, one `line` border on one edge.
+     Bar(BarEdge),
+-    /// The dock of the desktop shell (board DesktopTop): a floating card in the `bar` fill
+-    /// with the `line` border, radius 12.
++    /// The dock of the desktop shell (board DesktopTop): a floating card in the `bar` fill,
++    /// radius `card`; as glass (see [`Card::glass`]) its edge is the bright `state.edge_*` line.
+     Dock,
+     /// A sheet attached to the top edge of its surface (the phone's quick settings, board
+     /// CompactQuick): square top corners, no border at the top and the sides.
+@@ -369,6 +369,9 @@ pub struct Card {
+     /// `true` for the raised look: raised background (a floating card
+     /// that asks for a decision, such as "keep these display settings?").
+     pub raised: bool,
++    /// `true` for glass: a floating shell surface over the desktop (fill at
++    /// `state.glass_*`, bright edge at `state.edge_*`; solid in high contrast).
++    pub glass: bool,
+     /// Plain, danger or bar look.
+     pub tone: CardTone,
+ }
+@@ -380,6 +383,7 @@ impl Card {
+             flex: Flex::column(),
+             floating: false,
+             raised: false,
++            glass: false,
+             tone: CardTone::Plain,
+         }
+     }
+@@ -437,6 +441,7 @@ impl Card {
+                 .gap(Space::S12),
+             floating: false,
+             raised: false,
++            glass: false,
+             tone: CardTone::Plain,
+         }
+     }
+@@ -453,6 +458,15 @@ impl Card {
+         self
+     }
+ 
++    /// The same card as glass: floating over the desktop with its fill at `state.glass_*` and
++    /// the bright edge at `state.edge_*` (solid under high contrast). Only shell surfaces
++    /// choose it – system dialogs and app contents stay solid.
++    pub fn glass(mut self) -> Card {
++        self.floating = true;
++        self.glass = true;
++        self
++    }
++
+     /// The same card as the dock: floating, in the bar's colour.
+     pub fn dock(mut self) -> Card {
+         self.floating = true;
+@@ -500,16 +514,28 @@ impl Card {
+             CardTone::Plain | CardTone::Dock | CardTone::TopSheet => {}
+         }
+         // Boards (REVIEW-SELF B5): a raised card has the raised fill, no gold border.
+-        let (background, border) = if self.tone == CardTone::Dock {
+-            (ColorRole::Bar, ColorRole::Line)
++        let background = if self.tone == CardTone::Dock {
++            ColorRole::Bar
+         } else if self.raised {
+-            (ColorRole::Raised, ColorRole::Line)
++            ColorRole::Raised
+         } else {
+-            (ColorRole::Surface, ColorRole::Line)
++            ColorRole::Surface
++        };
++        let (hairline, edge, surface) = if self.glass {
++            (
++                p.hairline(),
++                style::glass_edge(p),
++                style::glass_fill(p, background),
++            )
++        } else {
++            (
++                p.hairline(),
++                p.color(ColorRole::Line),
++                p.color(background),
++            )
+         };
+-        let (surface, line, hairline) = (p.color(background), p.color(border), p.hairline());
+         p.fill(rect, Some(Radius::Card), surface);
+-        p.stroke(rect, Some(Radius::Card), hairline, line);
++        p.stroke(rect, Some(Radius::Card), hairline, edge);
+     }
+ }
+ 
+diff --git a/platform/ultar-ui/src/widgets/menu.rs b/platform/ultar-ui/src/widgets/menu.rs
+index b659ac7..5c9de1d 100644
+--- a/platform/ultar-ui/src/widgets/menu.rs
++++ b/platform/ultar-ui/src/widgets/menu.rs
+@@ -128,7 +128,7 @@ pub struct Menu {
+     pub items: Vec<MenuItem>,
+ }
+ 
+-const PANEL_PAD: Space = Space::S4;
++const PANEL_PAD: Space = Space::S8;
+ pub(super) const ROW_PAD: Space = Space::S8;
+ const SLOT: f32 = size::ICON_SMALL;
+ pub(super) const SLOT_GAP: Space = Space::S8;
+@@ -467,14 +467,16 @@ impl Menu {
+         (highlight, part): (Option<usize>, Option<usize>),
+         open: Option<usize>,
+     ) {
+-        p.shadow(panel.rect, Some(Radius::Control));
+-        let (bg, line, hairline) = (
+-            p.color(ColorRole::Raised),
++        // A menu floats: glass fill, the card radius, one bright edge (solid in high contrast).
++        p.shadow(panel.rect, Some(Radius::Card));
++        let (bg, edge, line, hairline) = (
++            style::glass_fill(p, ColorRole::Raised),
++            style::glass_edge(p),
+             p.color(ColorRole::Line),
+             p.hairline(),
+         );
+-        p.fill(panel.rect, Some(Radius::Control), bg);
+-        p.stroke(panel.rect, Some(Radius::Control), hairline, line);
++        p.fill(panel.rect, Some(Radius::Card), bg);
++        p.stroke(panel.rect, Some(Radius::Card), hairline, edge);
+         let direction = p.env().direction;
+         let saved = p.clip(panel.rect);
+         for (index, item) in self.items.iter().enumerate() {
+diff --git a/platform/ultar-ui/src/widgets/select.rs b/platform/ultar-ui/src/widgets/select.rs
+index f6bfce8..282c03b 100644
+--- a/platform/ultar-ui/src/widgets/select.rs
++++ b/platform/ultar-ui/src/widgets/select.rs
+@@ -33,7 +33,7 @@ pub struct Select {
+ const PAD: Space = Space::S12;
+ const CHEVRON: f32 = size::ICON_SMALL;
+ const CHEVRON_GAP: Space = Space::S8;
+-const POPUP_PAD: Space = Space::S4;
++const POPUP_PAD: Space = Space::S8;
+ 
+ /// Where the options popup is and which options it shows.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+@@ -290,14 +290,15 @@ impl Select {
+         view: &PopupView,
+         highlight: usize,
+     ) {
+-        p.shadow(view.rect, Some(Radius::Control));
++        // the list floats: glass like the menus, same radius and edge
++        p.shadow(view.rect, Some(Radius::Card));
+         let (bg, line, hairline) = (
+-            p.color(ColorRole::Raised),
+-            p.color(ColorRole::Line),
++            style::glass_fill(p, ColorRole::Raised),
++            style::glass_edge(p),
+             p.hairline(),
+         );
+-        p.fill(view.rect, Some(Radius::Control), bg);
+-        p.stroke(view.rect, Some(Radius::Control), hairline, line);
++        p.fill(view.rect, Some(Radius::Card), bg);
++        p.stroke(view.rect, Some(Radius::Card), hairline, line);
+         let direction = p.env().direction;
+         for index in view.first..view.first + view.count {
+             let (Some(row), Some(option)) = (view.row(index), self.options.get(index)) else {
+diff --git a/platform/ultar-ui/src/widgets/style.rs b/platform/ultar-ui/src/widgets/style.rs
+index a897898..f737edd 100644
+--- a/platform/ultar-ui/src/widgets/style.rs
++++ b/platform/ultar-ui/src/widgets/style.rs
+@@ -69,6 +69,37 @@ pub(crate) fn neutral_background(v: &Visual) -> ColorRole {
+     }
+ }
+ 
++/// Glass fill of a floating shell surface (dock, sheets, menus, toasts): the panel's role at
++/// `state.glass_dark` / `state.glass_light` – the wallpaper stays dimly readable behind it.
++/// High contrast (accessibility) and the scrim-free app world keep it solid: the role's colour
++/// unchanged. One rule for every glass surface; nothing else paints its own alpha.
++pub(crate) fn glass_fill(p: &Painter<'_>, role: ColorRole) -> Color {
++    let env = p.env();
++    if env.high_contrast {
++        return p.color(role);
++    }
++    let share = match env.theme {
++        crate::tokens::ThemeKind::Dark => state::GLASS_DARK,
++        crate::tokens::ThemeKind::Light => state::GLASS_LIGHT,
++    };
++    p.color(role).with_alpha(share)
++}
++
++/// The fine bright edge of a glass surface: `text` at `state.edge_dark` / `state.edge_light`
++/// (a light hairline that contours without competing with `line` separators); high contrast
++/// keeps the plain `line` border it already had.
++pub(crate) fn glass_edge(p: &Painter<'_>) -> Color {
++    let env = p.env();
++    if env.high_contrast {
++        return p.color(ColorRole::Line);
++    }
++    let share = match env.theme {
++        crate::tokens::ThemeKind::Dark => state::EDGE_DARK,
++        crate::tokens::ThemeKind::Light => state::EDGE_LIGHT,
++    };
++    p.color(ColorRole::Text).with_alpha(share)
++}
++
+ /// A filled colour with its state layer: the foreground mixed in while hovered or pressed.
+ pub(crate) fn filled(base: Color, foreground: Color, v: &Visual) -> Color {
+     if v.pressed {
+diff --git a/platform/ultar-ui/src/widgets/toast.rs b/platform/ultar-ui/src/widgets/toast.rs
+index 682cb8d..d84ace3 100644
+--- a/platform/ultar-ui/src/widgets/toast.rs
++++ b/platform/ultar-ui/src/widgets/toast.rs
+@@ -129,9 +129,10 @@ impl Toast {
+         view: &ToastView,
+         focus: Option<ToastPart>,
+     ) {
++        // A toast floats over everything: glass fill, the tone keeps its signal edge.
+         p.shadow(view.rect, Some(Radius::Card));
+         let (bg, tone, border) = (
+-            p.color(ColorRole::Raised),
++            style::glass_fill(p, ColorRole::Raised),
+             p.color(self.tone.role()),
+             p.hairline(),
+         );
+diff --git a/platform/ultar-ui/src/widgets/tooltip.rs b/platform/ultar-ui/src/widgets/tooltip.rs
+index 5515df0..4dcfa88 100644
+--- a/platform/ultar-ui/src/widgets/tooltip.rs
++++ b/platform/ultar-ui/src/widgets/tooltip.rs
+@@ -44,7 +44,7 @@ pub(crate) fn tooltip_rect(
+ pub(crate) fn paint_tooltip(p: &mut Painter<'_>, cx: &PaintCx<'_>, rect: Rect, label: &Label) {
+     p.shadow(rect, Some(Radius::Control));
+     let (bg, border, hairline) = (
+-        p.color(ColorRole::Raised),
++        style::glass_fill(p, ColorRole::Raised),
+         p.color(ColorRole::ControlBorder),
+         p.hairline(),
+     );
+diff --git a/platform/ultar-ui/tests/tokens.rs b/platform/ultar-ui/tests/tokens.rs
+index 6e14736..125a4c8 100644
+--- a/platform/ultar-ui/tests/tokens.rs
++++ b/platform/ultar-ui/tests/tokens.rs
+@@ -196,9 +196,16 @@ fn state_and_wave_3_tokens_match_the_file() {
+         typography::SMALL_WEIGHT_ARABIC as f32,
+         number("type", "small_weight_arabic")
+     );
++    // Glass of floating shell surfaces (`style::glass_fill`, `style::glass_edge`): the fill share
++    // of the panel colour and the strength of its bright edge; high contrast paints solid instead.
++    assert_eq!(state::GLASS_DARK, number("state", "glass_dark"));
++    assert_eq!(state::GLASS_LIGHT, number("state", "glass_light"));
++    assert_eq!(state::EDGE_DARK, number("state", "edge_dark"));
++    assert_eq!(state::EDGE_LIGHT, number("state", "edge_light"));
++    assert!(state::GLASS_DARK > 0.5 && state::GLASS_LIGHT > 0.5, "glass keeps its ground");
+     assert_eq!(
+         section("state").len(),
+-        9,
++        13,
+         "every state token is checked here"
+     );
+ }
+diff --git a/platform/ultar-ui/tokens.toml b/platform/ultar-ui/tokens.toml
+index bc4ccbc..472e04c 100644
+--- a/platform/ultar-ui/tokens.toml
++++ b/platform/ultar-ui/tokens.toml
+@@ -4,11 +4,11 @@
+ # No colour, size or radius may be written anywhere else.
+ 
+ [space]            # logical points; nothing else is allowed
+-values = [4, 8, 12, 16, 24, 32, 48]
++values = [4, 8, 12, 16, 20, 24, 32, 48, 64]
+ 
+ [radius]
+-control = 10       # buttons, inputs, list rows
+-card = 14          # cards, windows, sheets
++control = 12       # buttons, inputs, list rows
++card = 20          # cards, windows, sheets, menus, the dock
+ round = 9999       # switches, avatars, pills
+ 
+ [type]
+@@ -143,9 +143,9 @@ app_foreign = "#594E44"
+ 
+ [shadow]                   # the ONE level "floating" (menus, dialogs, sheets, tooltips; CSS: 0 offset_y blur); nothing else casts a shadow
+ offset_y = 12
+-blur = 32
+-alpha_dark = 0.40
+-alpha_light = 0.18
++blur = 36                  # offset_y + blur stays <= 48: the shell's shadow margin (`view/geometry.rs`)
++alpha_dark = 0.34
++alpha_light = 0.14
+ 
+ [state]                    # how interaction states change a widget; the same for every widget
+ disabled_opacity = 0.40    # whole widget
+@@ -154,6 +154,12 @@ pressed_overlay = 0.20
+ selection_opacity = 0.35  # accent behind selected text in a field
+ scrim_dark = 0.60          # ground colour laid over everything behind a dialog or sheet
+ scrim_light = 0.40
++glass_dark = 0.90          # glass: fill share of floating shell surfaces (dock, sheets, menus, toasts)
++glass_light = 0.93         # glass: same in the light theme (wallpaper contrast needs more ink there)
++edge_dark = 0.25           # glass: the fine bright edge = `text` at this share on the outline
++edge_light = 0.14          # glass: same in the light theme
++# glass is a state of floating surfaces, never of system dialogs, the bar or app contents;
++# accessibility.high_contrast paints them all solid (`state.rs` helpers in ultar-ui).
+ focus_ring = "info"        # colour role of the focus ring (DESKTOP-SPEC §3: blue next to the gold)
+ spinner_sweep = 0.75       # share of the circle a progress ring draws
+ busy_segment = 0.33        # share of the track the segment of a busy bar covers
