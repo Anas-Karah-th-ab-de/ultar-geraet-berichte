@@ -18,3 +18,8 @@ Ablauf `fremd` zweimal komplett (26.12.2026, Protokolle in `protokolle/fremd2-*.
 
 ## Ergebnis
 `ERGEBNIS-FREMD.md` dokumentiert je Fehler Protokollzeile, Ursache, geänderte Datei und was erst mit neuem Paket (+ vollständigem Bündel) prüfbar ist. Offen bleibt außerdem, das Gerät zurückzuholen (Kabel/Netz — Handarbeit); der beim abgebrochenen `ende` possibly stehen gebliebene Store-Bereich konnte nicht mehr aufgeräumt werden.
+
+Der Hintergrund-Check „Gerätereste nach Lauf 2" (probe20) wurde nach erreichen seines Zeitlimits beendet — ohne je Ausgabe zu liefern, was den Verbindungsverlust zum Gerät (ssh Timeout auf Port 2222) nur bestätigt. Ich starte ihn nicht neu, da die AUFTRAG-Regel bei Verbindungsverlust sofortiges Stoppen verlangt.
+
+Für den Berichtstatus heißt das: Ob das Store-Area nach dem abgebrochenen `ende` noch auf dem Gerät liegt, bleibt **ungeklärt** — das ist bereits in `ERGEBNIS-FREMD.md` („Festhalten der Grenzen" / Status-Abschnitt) als Handarbeitspunkt vermerkt: Gerät zurückholen (Kabel/Netz prüfen), dann Aufräumen nachholen, bevor der Ablauf mit neuem Paket erneut gefahren wird.
+rc=0
