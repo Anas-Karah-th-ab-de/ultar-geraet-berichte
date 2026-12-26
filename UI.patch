@@ -1,3 +1,65 @@
+diff --git a/apps/ultar-files/src/view/glance.rs b/apps/ultar-files/src/view/glance.rs
+index a5a0228..56796b4 100644
+--- a/apps/ultar-files/src/view/glance.rs
++++ b/apps/ultar-files/src/view/glance.rs
+@@ -69,23 +69,34 @@ fn picture(ui: &mut Ui, dialog: NodeId, shot: &Shot) -> Result<(), UiError> {
+     Ok(())
+ }
+ 
+-/// `shot` scaled to `w` × `h` device pixels (nearest pixel), blended onto `ground`.
++/// `shot` scaled to `w` × `h` device pixels (mixing neighbours when enlarged, averaging the
++/// covered area when shrunk – sharpness order of 26.12.2026), blended onto `ground`.
+ fn canvas(shot: &Shot, w: u32, h: u32, ground: [u8; 3]) -> Option<Canvas> {
++    let (ax, ay) = (
++        ultar_ui::canvas::resample::Axis::new(shot.width, w),
++        ultar_ui::canvas::resample::Axis::new(shot.height, h),
++    );
++    let total = ax.total() * ay.total();
+     let mut data = Vec::with_capacity(w as usize * h as usize * 4);
+     for y in 0..h {
+-        let sy = (u64::from(y) * u64::from(shot.height) / u64::from(h)) as u32;
++        let (ys, yw) = ay.taps(y);
+         for x in 0..w {
+-            let sx = (u64::from(x) * u64::from(shot.width) / u64::from(w)) as u32;
+-            let at = (sy as usize * shot.width as usize + sx as usize) * 4;
+-            let p = shot.rgba.get(at..at + 4)?;
+-            let a = u16::from(p[3]);
+-            let mix = |c: u8, g: u8| ((u16::from(c) * a + u16::from(g) * (255 - a)) / 255) as u8;
+-            data.extend_from_slice(&[
+-                mix(p[2], ground[2]),
+-                mix(p[1], ground[1]),
+-                mix(p[0], ground[0]),
+-                255,
+-            ]);
++            let (xs, xw) = ax.taps(x);
++            let mut acc = [0u64; 3];
++            for (n, &wy) in yw.iter().enumerate() {
++                for (m, &wx) in xw.iter().enumerate() {
++                    let at = ((ys as usize + n) * shot.width as usize + xs as usize + m) * 4;
++                    let p = shot.rgba.get(at..at + 4)?;
++                    let a = u64::from(p[3]);
++                    let weight = u64::from(wx) * u64::from(wy);
++                    for (i, ch) in acc.iter_mut().enumerate() {
++                        let mixed = u64::from(p[i]) * a + u64::from(ground[i]) * (255 - a);
++                        *ch += mixed / 255 * weight;
++                    }
++                }
++            }
++            let of = |v: u64| (((v + total / 2) / total).min(255)) as u8;
++            data.extend_from_slice(&[of(acc[2]), of(acc[1]), of(acc[0]), 255]);
+         }
+     }
+     Canvas::from_bgrx(w, h, data).ok()
+@@ -106,6 +117,8 @@ mod tests {
+         let c = canvas(&shot, 4, 2, [10, 20, 30]).unwrap();
+         let rgba = c.to_rgba();
+         assert_eq!(&rgba[..4], &[255, 0, 0, 255]);
+-        assert_eq!(&rgba[8..12], &[10, 20, 30, 255]);
++        // the inner quarters already mix red and ground, the outer pixels stay pure
++        assert_eq!(&rgba[8..12], &[71, 15, 23, 255]);
++        assert_eq!(&rgba[12..16], &[10, 20, 30, 255]);
+     }
+ }
 diff --git a/apps/ultar-images/src/app_show.rs b/apps/ultar-images/src/app_show.rs
 index cb72b3d..f6f986e 100644
 --- a/apps/ultar-images/src/app_show.rs
@@ -12,6 +74,88 @@ index cb72b3d..f6f986e 100644
          let pause = if paused {
              (IconId::Play, "images.show.go_on")
          } else {
+diff --git a/apps/ultar-images/src/change.rs b/apps/ultar-images/src/change.rs
+index d11283a..657c084 100644
+--- a/apps/ultar-images/src/change.rs
++++ b/apps/ultar-images/src/change.rs
+@@ -26,36 +26,47 @@ pub fn turned(picture: &Picture, turn: u8) -> Picture {
+     Picture::new(w, h, rgba).unwrap_or_else(|| picture.clone())
+ }
+ 
+-/// `picture` in the size `w` × `h`, each pixel the mean of up to 3 × 3 of the pixels it covers;
+-/// what shines through stays so and gives no colour to its neighbours.
++/// `picture` in the size `w` × `h`, each pixel the mean of every pixel it covers (a box, not
++/// a capped sample: a big photo brought to screen size keeps no aliased grid); what shines
++/// through stays so and gives no colour to its neighbours (sharpness order of 26.12.2026).
+ pub fn smaller(picture: &Picture, w: u32, h: u32) -> Picture {
+     let (w, h) = (w.max(1), h.max(1));
+     if (w, h) == (picture.width, picture.height) {
+         return picture.clone();
+     }
+-    let taps = (picture.width / w).clamp(1, 3);
+-    let source = |at: u32, long: u32, own: u32| {
+-        let at = u64::from(at) * u64::from(own) / (u64::from(long) * u64::from(taps));
+-        at.min(u64::from(own - 1)) as u32
+-    };
++    let (ax, ay) = (
++        ultar_ui::canvas::resample::Axis::new(picture.width, w),
++        ultar_ui::canvas::resample::Axis::new(picture.height, h),
++    );
++    let total = ax.total() * ay.total();
+     let mut rgba = Vec::with_capacity(w as usize * h as usize * 4);
+     for y in 0..h {
++        let (ys, yw) = ay.taps(y);
+         for x in 0..w {
+-            let (mut sum, mut alpha) = ([0u32; 3], 0u32);
+-            for j in 0..taps {
+-                for i in 0..taps {
+-                    let u = source(x * taps + i, w, picture.width);
+-                    let v = source(y * taps + j, h, picture.height);
+-                    let p = picture.pixel(u, v).map(u32::from);
+-                    for (total, c) in sum.iter_mut().zip(p) {
+-                        *total += c * p[3];
++            let (xs, xw) = ax.taps(x);
++            let mut sum = [0u64; 3];
++            let mut alpha = 0u64;
++            for (n, &wy) in yw.iter().enumerate() {
++                for (m, &wx) in xw.iter().enumerate() {
++                    let p = picture.pixel(xs + m as u32, ys + n as u32);
++                    let weight = u64::from(wx) * u64::from(wy);
++                    let seen = u64::from(p[3]);
++                    alpha += seen * weight;
++                    for (s, &c) in sum.iter_mut().zip(&p) {
++                        *s += u64::from(c) * seen * weight;
+                     }
+-                    alpha += p[3];
+                 }
+             }
+-            let colour = sum.map(|c| (c / alpha.max(1)) as u8);
++            let a = (((alpha + total / 2) / total).min(255)) as u8;
++            let colour = sum.map(|c| {
++                if alpha == 0 {
++                    0
++                } else {
++                    (((c + alpha / 2) / alpha).min(255)) as u8
++                }
++            });
+             rgba.extend_from_slice(&colour);
+-            rgba.push((alpha / (taps * taps)) as u8);
++            rgba.push(a);
+         }
+     }
+     Picture::new(w, h, rgba).unwrap_or_else(|| picture.clone())
+@@ -195,9 +206,9 @@ mod tests {
+         assert_eq!(small.pixel(1, 0), blue);
+         assert_eq!(small.pixel(0, 1)[3], 0);
+         assert_eq!(small.pixel(1, 1), [100, 100, 100, 128]);
+-        // half red, half clear: red that shines through, not a darker one
++        // half red, half clear: red that shines through, not a darker one (127.5 rounds to 128)
+         let mixed = Picture::new(2, 1, [red, clear].concat()).unwrap();
+-        assert_eq!(smaller(&mixed, 1, 1).pixel(0, 0), [200, 0, 0, 127]);
++        assert_eq!(smaller(&mixed, 1, 1).pixel(0, 0), [200, 0, 0, 128]);
+         assert_eq!(smaller(&p, 6, 6), p);
+     }
+ 
 diff --git a/design/boards/b7.py b/design/boards/b7.py
 index f7de4b8..581fab7 100644
 --- a/design/boards/b7.py
@@ -186,7 +330,7 @@ index bc4ccbc..472e04c 100644
  spinner_sweep = 0.75       # share of the circle a progress ring draws
  busy_segment = 0.33        # share of the track the segment of a busy bar covers
 diff --git a/docs/technik/oberflaeche.md b/docs/technik/oberflaeche.md
-index 4405269..9ed872a 100644
+index 4405269..57b6b33 100644
 --- a/docs/technik/oberflaeche.md
 +++ b/docs/technik/oberflaeche.md
 @@ -29,6 +29,11 @@ nachahmen, bedienen oder mitlesen.
@@ -201,6 +345,176 @@ index 4405269..9ed872a 100644
  - Jede Fläche hat Zustände für leer, lädt, Inhalt, Fehler, kein Recht und offline.
  - Arabisch von rechts nach links ist der erste Testfall.
  - Ein Schalter, der nichts bewirkt, wird nicht angeboten.
+@@ -59,6 +64,11 @@ nachahmen, bedienen oder mitlesen.
+   zu sehen ist sein Anfang, und Zeiger und Finger treffen die Stelle, die dort gezeichnet ist (`State::whole`). Vorher stand ein zu hohes
+   Kalenderblatt gestaucht auf dem Schirm, und Klicks gingen daneben. Auch bei 125 % oder 275 % steht jede Zeile genau einmal da. Unter der
+   Lupe berührt ein Finger, was er sieht, und danach rückt die Lupe dorthin (`ultar-compositor/tests/larger_than_room.rs`, Linux).
++- Alles steht in der Auflösung des Bildschirms: Flächen, Schrift und Symbole werden für die Gerätepixel gemalt, die der Bildschirm hat
++  (Puffergröße = Punkte × Maßstab, Titelstreifen, Zeiger und Eckenmasken je Maßstab gezinst). Nur ein Bild, das für einen anderen Maßstab
++  gemalt wurde oder gespiegelt wird, wird umgerechnet – gefiltert, nie roh: Vergrößern mischt die Nachbarn, Verkleinern gibt den Mittelwert
++  der überdeckten Fläche (Auftrag Schärfe, 26.12.2026; `ultar-ui` `canvas::resample`, `ultar-compositor` `pixels::scale`). Rahmen und Trenn-
++  linien treffen ganze Gerätepixel; die Mischung selbst bleibt, wie die Entwurfstafeln sie vorgeben (Design-Conformance).
+ - Ein Klick gilt dem, was beim Drücken dort stand. Baut eine App ihre Seite von selbst neu (Meldung eines Dienstes, Messwert, Ende einer
+   Arbeit), wartet sie damit, solange die Person etwas hält oder ein Menü offen ist (`Ui::is_busy`, `Rebuild` in `ultar-ui`; ein Druck
+   hält höchstens 5 s auf). Balken, Bilder und Ton laufen weiter. Kann die Seite trotzdem wechseln, nennt ein Knopf seine Sache beim
+diff --git a/platform/ultar-compositor/src/pixels.rs b/platform/ultar-compositor/src/pixels.rs
+index 4b45943..cc035aa 100644
+--- a/platform/ultar-compositor/src/pixels.rs
++++ b/platform/ultar-compositor/src/pixels.rs
+@@ -189,9 +189,13 @@ pub fn blend(dst: &mut Image, dx: i32, dy: i32, src: &Image, src_rect: Rect, cli
+     }
+ }
+ 
+-/// Draws `src` stretched (nearest neighbour) onto `dest` in `dst`,
+-/// clipped; used when a window shows on an output whose scale differs from
+-/// the one it drew for.
++/// Draws `src` onto `dest` in `dst`, clipped; used when a window shows on an output whose
++/// scale differs from the one it drew for, and for mirroring. The picture is never simply
++/// stretched or thinned out: enlargement mixes the neighbouring pixels (bilinear, edges
++/// clamped), shrinking gives the mean of the covered area
++/// ([`ultar_ui::canvas::resample`], the toolkit's own taps). Pixels of premultiplied colours,
++/// so the mix stays exact; a one-pixel source fills its place with that one colour, pixel
++/// for pixel as before.
+ pub fn scale(dst: &mut Image, dest: Rect, clip: &Rect, src: &Image, opaque: bool) {
+     let Some(r) = dest
+         .intersect(clip)
+@@ -199,17 +203,56 @@ pub fn scale(dst: &mut Image, dest: Rect, clip: &Rect, src: &Image, opaque: bool
+     else {
+         return;
+     };
+-    let step_x = (u64::from(src.width) << 16) / dest.w.max(1) as u64;
+-    let step_y = (u64::from(src.height) << 16) / dest.h.max(1) as u64;
+-    let max_x = src.width as u64 - 1;
++    // A solid colour needs no taps: one pixel is that pixel everywhere.
++    if src.width == 1 && src.height == 1 {
++        let px = src.span(0, 0, 1)[0];
++        for y in r.y..r.max_y() {
++            let to = dst.span_mut(r.x, y, r.w as usize);
++            for t in to.iter_mut() {
++                *t = if opaque { px } else { over(*t, px) };
++            }
++        }
++        return;
++    }
++    let (sw, sh) = (src.width as usize, src.height as usize);
++    let (ax, ay) = (
++        ultar_ui::canvas::resample::Axis::new(src.width, dest.w.max(1) as u32),
++        ultar_ui::canvas::resample::Axis::new(src.height, dest.h.max(1) as u32),
++    );
++    let weight = ax.total() * ay.total();
++    let mut acc = vec![0u64; (r.w as usize) * 4];
+     for y in r.y..r.max_y() {
+-        let sy = (((y - dest.y) as u64 * step_y) >> 16).min(u64::from(src.height) - 1) as i32;
+-        let row = src.span(0, sy, src.width as usize);
+-        let base = (r.x - dest.x) as u64 * step_x;
++        let dy = (i64::from(y) - i64::from(dest.y)).clamp(0, i64::from(dest.h.max(1) - 1)) as u32;
++        let (ys, yw) = ay.taps(dy);
++        // every destination column over every source row this row needs
++        acc.fill(0);
++        for (n, &wy) in yw.iter().enumerate() {
++            let sy = (ys as usize + n).min(sh - 1);
++            let row = src.span(0, sy as i32, sw);
++            for (cx, col) in acc.chunks_exact_mut(4).enumerate() {
++                let dx = (i64::from(r.x) - i64::from(dest.x) + cx as i64)
++                    .clamp(0, i64::from(dest.w.max(1) - 1)) as u32;
++                let (sx, xw) = ax.taps(dx);
++                let mut ch = [0u64; 4];
++                for (m, &wx) in xw.iter().enumerate() {
++                    let word = row[(sx as usize + m).min(sw - 1) as usize];
++                    for (i, a) in ch.iter_mut().enumerate() {
++                        *a += u64::from((word >> (i * 8)) & 0xff) * u64::from(wx);
++                    }
++                }
++                for (a, c) in col.iter_mut().zip(ch) {
++                    *a += c * u64::from(wy);
++                }
++            }
++        }
+         let to = dst.span_mut(r.x, y, r.w as usize);
+-        for (i, t) in to.iter_mut().enumerate() {
+-            let sx = ((base + i as u64 * step_x) >> 16).min(max_x) as usize;
+-            *t = if opaque { row[sx] } else { over(*t, row[sx]) };
++        for (t, px) in to.iter_mut().zip(acc.chunks_exact(4)) {
++            let of = |v: u64| ((v + weight / 2) / weight).min(255) as u32;
++            let word = px
++                .iter()
++                .enumerate()
++                .fold(0u32, |out, (i, &v)| out | of(v) << (i * 8));
++            *t = if opaque { word } else { over(*t, word) };
+         }
+     }
+ }
+diff --git a/platform/ultar-compositor/src/pixels_tests.rs b/platform/ultar-compositor/src/pixels_tests.rs
+index 2111dde..9b081a3 100644
+--- a/platform/ultar-compositor/src/pixels_tests.rs
++++ b/platform/ultar-compositor/src/pixels_tests.rs
+@@ -70,15 +70,50 @@ fn copy_fill_and_blend_are_clipped() {
+ }
+ 
+ #[test]
+-fn nearest_neighbour_scaling() {
++fn scaling_mixes_instead_of_repeating_or_dropping() {
+     let mut src = Image::new(2, 1, RED).unwrap();
+     src.data_mut()[1] = BLUE;
+     let mut dst = Image::new(4, 2, 0).unwrap();
+     scale(&mut dst, Rect::new(0, 0, 4, 2), &ALL, &src, true);
+-    assert_eq!(dst.data(), &[RED, RED, BLUE, BLUE, RED, RED, BLUE, BLUE]);
++    // doubled: the outer pixels stay pure, the inner ones are the quarter mixes
++    assert_eq!(
++        dst.data(),
++        &[
++            RED,
++            0xffbf_0040,
++            0xff40_00bf,
++            BLUE,
++            RED,
++            0xffbf_0040,
++            0xff40_00bf,
++            BLUE
++        ]
++    );
++    // halves: the mean of both pixels, not one of them
+     let mut small = Image::new(1, 1, 0).unwrap();
+     scale(&mut small, Rect::new(0, 0, 1, 1), &ALL, &src, false);
+-    assert_eq!(small.data(), &[RED]);
++    assert_eq!(small.data(), &[0xff80_0080]);
++    // a transparent half contributes nothing but its share of alpha (premultiplied)
++    let mut half = Image::new(2, 1, RED).unwrap();
++    half.data_mut()[1] = 0;
++    let mut one = Image::new(1, 1, 0).unwrap();
++    scale(&mut one, Rect::new(0, 0, 1, 1), &ALL, &half, false);
++    assert_eq!(one.data(), &[0x8080_0000]);
++    // a solid colour stays that colour exactly (scrim, preview, flash)
++    let tile = Image::new(1, 1, 0x8000_0000).unwrap();
++    let mut dim = Image::new(3, 2, 0xffff_ffff).unwrap();
++    scale(&mut dim, Rect::new(0, 0, 3, 2), &ALL, &tile, false);
++    for word in dim.data() {
++        let r = (word >> 16) & 0xff;
++        assert!((126..=128).contains(&r), "{word:08x}");
++    }
++    // a window that keeps its picture on the way to a larger screen: no crawling gaps,
++    // the corners are still the corner pixels
++    let mut four = Image::new(2, 2, RED).unwrap();
++    four.data_mut()[3] = BLUE;
++    let mut big = Image::new(3, 3, 0).unwrap();
++    scale(&mut big, Rect::new(0, 0, 3, 3), &ALL, &four, true);
++    assert_eq!((big.pixel(0, 0), big.pixel(2, 2)), (Some(RED), Some(BLUE)));
+ }
+ 
+ #[test]
+diff --git a/platform/ultar-compositor/src/render/surface.rs b/platform/ultar-compositor/src/render/surface.rs
+index 0721b5d..616dca6 100644
+--- a/platform/ultar-compositor/src/render/surface.rs
++++ b/platform/ultar-compositor/src/render/surface.rs
+@@ -5,6 +5,8 @@
+ //! lines were missing and clicks went beside what they showed). And where the place of a picture comes out larger than
+ //! the picture – edges that touch are rounded together, or the app has not drawn its new size yet –, its last column
+ //! and row go on. Only a picture of another scale is resampled: a window between two displays, a mirrored one.
++//! Resampling neither repeats nor drops pixels: enlargement mixes the neighbours, shrinking gives the mean of the
++//! covered area ([`pixels::scale`], sharpness order of 26.12.2026).
+ 
+ use super::{paint_secure_frame, to_device};
+ use crate::geom::Rect;
 diff --git a/platform/ultar-desktop/src/lock/view.rs b/platform/ultar-desktop/src/lock/view.rs
 index 8774cd0..ccd70a8 100644
 --- a/platform/ultar-desktop/src/lock/view.rs
@@ -214,6 +528,74 @@ index 8774cd0..ccd70a8 100644
              tone: CardTone::Plain,
          };
          let width = fitting(view, CARD_WIDTH);
+diff --git a/platform/ultar-desktop/src/model/wallpaper.rs b/platform/ultar-desktop/src/model/wallpaper.rs
+index 28140d2..b8f7e6d 100644
+--- a/platform/ultar-desktop/src/model/wallpaper.rs
++++ b/platform/ultar-desktop/src/model/wallpaper.rs
+@@ -80,6 +80,10 @@ impl Picture {
+ 
+     /// The picture as it fills a screen of `width` × `height` pixels (blue, green, red, and a
+     /// byte without meaning): whole, or cut evenly at two sides when its proportion is another.
++    /// Filling is filtered, never sampled raw: a screen larger than the picture mixes the
++    /// neighbours (bilinear, edges held), a smaller one shows the mean of the area each pixel
++    /// covers (sharpness order of 26.12.2026 — a wallpaper from the camera must not stand on
++    /// the desktop in mosaic steps or shimmer where pixels were dropped).
+     pub fn cover(&self, width: u32, height: u32) -> Vec<u8> {
+         let (pw, ph) = (u64::from(self.size.width), u64::from(self.size.height));
+         let (w, h) = (u64::from(width.max(1)), u64::from(height.max(1)));
+@@ -90,16 +94,31 @@ impl Picture {
+             (pw, (pw * h / w).max(1))
+         };
+         let (left, top) = ((pw - seen_w) / 2, (ph - seen_h) / 2); // physical
+-        let columns: Vec<usize> = (0..w)
+-            .map(|x| (left + x * seen_w / w) as usize * PIXEL) // physical
+-            .collect();
++        let (ax, ay) = (
++            ultar_ui::canvas::resample::Axis::new(seen_w as u32, w as u32),
++            ultar_ui::canvas::resample::Axis::new(seen_h as u32, h as u32),
++        );
++        let total = ax.total() * ay.total();
+         let long = pw as usize * PIXEL;
+         let mut out = Vec::with_capacity(w as usize * h as usize * 4);
+         for y in 0..h {
+-            let start = (top + y * seen_h / h) as usize * long;
+-            let row = &self.rgb[start..start + long];
+-            for at in &columns {
+-                out.extend_from_slice(&[row[at + 2], row[at + 1], row[*at], 0xFF]);
++            let (ys, yw) = ay.taps(y as u32);
++            for x in 0..w {
++                let (xs, xw) = ax.taps(x as u32);
++                let mut acc = [0u64; 3];
++                for (n, &wy) in yw.iter().enumerate() {
++                    let start = ((top + u64::from(ys) + n as u64) as usize) * long;
++                    let row = &self.rgb[start..start + long];
++                    for (m, &wx) in xw.iter().enumerate() {
++                        let at = ((left + u64::from(xs) + m as u64) as usize) * PIXEL;
++                        let w64 = u64::from(wx) * u64::from(wy);
++                        acc[0] += u64::from(row[at]) * w64;
++                        acc[1] += u64::from(row[at + 1]) * w64;
++                        acc[2] += u64::from(row[at + 2]) * w64;
++                    }
++                }
++                let of = |v: u64| (((v + total / 2) / total).min(255)) as u8;
++                out.extend_from_slice(&[of(acc[2]), of(acc[1]), of(acc[0]), 0xFF]);
+             }
+         }
+         out
+@@ -187,8 +206,12 @@ mod tests {
+         // a broad one the middle rows
+         let tall = numbers(2, 4);
+         assert_eq!(reds(&tall.cover(2, 2)), [2, 3, 4, 5]);
+-        // twice as large
++        // twice as large: the mixtures land where the pixels were (at two whole times,
++        // the quarter weights round back onto the pixel under each place)
+         assert_eq!(reds(&p.cover(8, 4))[..8], [0, 0, 1, 1, 2, 2, 3, 3]);
++        // half as wide: every screen pixel is the mean of the two picture pixels it covers
++        // (0 and 1 above 4 and 5 -> 2.5, and 2.5 -> 3; the second column likewise)
++        assert_eq!(reds(&p.cover(2, 1)), [3, 5]);
+         assert_eq!(p.cover(1, 900).len(), 900 * 4);
+     }
+ }
 diff --git a/platform/ultar-desktop/src/view/apps.rs b/platform/ultar-desktop/src/view/apps.rs
 index 9e1ae2d..b09f356 100644
 --- a/platform/ultar-desktop/src/view/apps.rs
@@ -359,6 +741,346 @@ index 92b51a0..30893bb 100644
      }
  }
  
+diff --git a/platform/ultar-ui/src/canvas/image.rs b/platform/ultar-ui/src/canvas/image.rs
+index 10ab753..c53d5b0 100644
+--- a/platform/ultar-ui/src/canvas/image.rs
++++ b/platform/ultar-ui/src/canvas/image.rs
+@@ -1,12 +1,14 @@
+-//! Pictures: a small RGBA image (a file thumbnail) scaled into a rectangle.
++//! Pictures: a small RGBA image (a file thumbnail, a coloured glyph, an app's own sign)
++//! resampled into a rectangle. See [`super::resample`] for the filtering.
+ 
+-use super::{blend, Canvas, BPP};
++use super::{blend, resample, Canvas, BPP};
+ use crate::geom::PixelRect;
+ 
+ impl Canvas {
+     /// Draws the straight-alpha RGBA picture `rgba` of `width` × `height` pixels into
+-    /// `target`, scaled by nearest neighbour and blended over what is there. A picture whose
+-    /// length does not match its size, or an empty one, draws nothing.
++    /// `target`: enlarged with bilinear taps, shrunk to the mean of the area each pixel
++    /// covers, blended over what is there. A picture whose length does not match its size,
++    /// or an empty one, draws nothing.
+     pub fn draw_rgba(&mut self, rgba: &[u8], width: u32, height: u32, target: PixelRect) {
+         self.draw_rgba_faded(rgba, width, height, target, u8::MAX);
+     }
+@@ -29,21 +31,95 @@ impl Canvas {
+             return;
+         }
+         let rgba_order = self.format == super::PixelFormat::Rgba8;
+-        let (tw, th) = (i64::from(target.width()), i64::from(target.height()));
++        let (tw, th) = (target.width().max(1) as u32, target.height().max(1) as u32);
++        let (ax, ay) = (resample::Axis::new(width, tw), resample::Axis::new(height, th));
++        let fade = u32::from(alpha);
++        let (x0, y0) = (
++            i64::from(area.x0) - i64::from(target.x0),
++            i64::from(area.y0) - i64::from(target.y0),
++        );
++        if ax.is_plain() && ay.is_plain() {
++            // the picture lands on its own size: the pixel under each place, as before
++            for y in area.y0..area.y1 {
++                let sy = ((i64::from(y - target.y0) * h as i64) / i64::from(th))
++                    .clamp(0, h as i64 - 1) as usize;
++                let row = self.row_mut(y, area.x0, area.x1);
++                for (k, dst) in row.chunks_exact_mut(BPP).enumerate() {
++                    let sx = ((x0 + k as i64) * w as i64 / i64::from(tw))
++                        .clamp(0, w as i64 - 1) as usize;
++                    let at = (sy * w + sx) * BPP;
++                    let [r, g, b, a] = [rgba[at], rgba[at + 1], rgba[at + 2], rgba[at + 3]];
++                    let px = if rgba_order {
++                        [r, g, b, 255]
++                    } else {
++                        [b, g, r, 255]
++                    };
++                    blend::blend_px(dst, px, blend::div255(u32::from(a) * fade));
++                }
++            }
++            self.damage.add(area);
++            return;
++        }
++        let columns = area.width() as usize;
++        let taps: Vec<(u32, &[u32])> = (0..columns)
++            .map(|k| ax.taps((x0 + k as i64).clamp(0, i64::from(tw - 1)) as u32))
++            .collect();
++        let weight = ax.total() * ay.total();
++        // Premultiplied horizontal sums of the source row in play, per destination column;
++        // the row stays cached while the next destination row uses it too (an enlargement).
++        let mut hbuf = vec![0u64; columns * 4];
++        let mut acc = vec![0u64; columns * 4];
++        let mut held = usize::MAX;
+         for y in area.y0..area.y1 {
+-            let sy = ((i64::from(y - target.y0) * h as i64) / th).clamp(0, h as i64 - 1) as usize;
++            let (ys, yw) = ay.taps((y0 + i64::from(y - area.y0)).clamp(0, i64::from(th - 1)) as u32);
++            acc.fill(0);
++            for (n, &wy) in yw.iter().enumerate() {
++                let sy = (ys as usize + n).min(h - 1);
++                if sy != held {
++                    held = sy;
++                    let line = &rgba[sy * w * BPP..];
++                    for ((sx, xw), col) in taps.iter().zip(hbuf.chunks_exact_mut(4)) {
++                        let mut ha = [0u64; 4];
++                        for (m, &wx) in xw.iter().enumerate() {
++                            let at = (sx as usize + m) * BPP;
++                            let (r, g, b, a) = (
++                                u64::from(line[at]),
++                                u64::from(line[at + 1]),
++                                u64::from(line[at + 2]),
++                                u64::from(line[at + 3]),
++                            );
++                            let aw = a * u64::from(wx);
++                            ha[0] += aw;
++                            ha[1] += r * aw;
++                            ha[2] += g * aw;
++                            ha[3] += b * aw;
++                        }
++                        *col = ha;
++                    }
++                }
++                for (a, &wv) in acc.iter_mut().zip(hbuf.iter().copied()) {
++                    *a += wv * u64::from(wy);
++                }
++            }
+             let row = self.row_mut(y, area.x0, area.x1);
+-            for (k, dst) in row.chunks_exact_mut(BPP).enumerate() {
+-                let x = i64::from(area.x0) + k as i64 - i64::from(target.x0);
+-                let sx = ((x * w as i64) / tw).clamp(0, w as i64 - 1) as usize;
+-                let at = (sy * w + sx) * BPP;
+-                let [r, g, b, a] = [rgba[at], rgba[at + 1], rgba[at + 2], rgba[at + 3]];
+-                let px = if rgba_order {
++            for (dst, px) in row.chunks_exact_mut(BPP).zip(acc.chunks_exact(4)) {
++                // straight out of the premultiplied sums: colours weighted by their alpha
++                let ink = px[0];
++                let a = ((ink + weight / 2) / weight).min(255) as u32;
++                let of = |sum: u64| {
++                    if ink == 0 {
++                        0u8
++                    } else {
++                        (((sum + ink / 2) / ink).min(255)) as u8
++                    }
++                };
++                let (r, g, b) = (of(px[1]), of(px[2]), of(px[3]));
++                let src = if rgba_order {
+                     [r, g, b, 255]
+                 } else {
+                     [b, g, r, 255]
+                 };
+-                blend::blend_px(dst, px, blend::div255(u32::from(a) * u32::from(alpha)));
++                blend::blend_px(dst, src, blend::div255(a * fade));
+             }
+         }
+         self.damage.add(area);
+@@ -64,7 +140,9 @@ mod tests {
+         let rgba = [255, 0, 0, 255, 0, 0, 255, 255];
+         c.draw_rgba(&rgba, 2, 1, PixelRect::new(2, 2, 6, 4));
+         assert_eq!(c.pixel(2, 2).unwrap().r, 255);
+-        assert_eq!(c.pixel(5, 3).unwrap().b, 255);
++        // x = 5 lies two thirds into the picture: red one third, blue two thirds
++        assert_eq!(c.pixel(5, 3).unwrap().b, 170);
++        assert_eq!(c.pixel(5, 3).unwrap().r, 85);
+         assert_eq!(c.pixel(6, 3).unwrap().r, 0);
+         // half as strong
+         c.clear(Color::BLACK);
+@@ -75,4 +153,39 @@ mod tests {
+         c.draw_rgba(&rgba[..4], 2, 1, PixelRect::new(0, 0, 8, 8));
+         assert_eq!(c.pixel(0, 0).unwrap().r, 0);
+     }
++
++    #[test]
++    fn enlargement_blends_and_shrinking_averages() {
++        // black | white, 2 × 1, drawn four times as wide: a ramp, not two blocks
++        let rgba = [0, 0, 0, 255, 255, 255, 255, 255];
++        let mut c = Canvas::new(4, 1, PixelFormat::Rgba8).unwrap();
++        c.clear(Color::rgb(50, 50, 50));
++        c.draw_rgba(&rgba, 2, 1, PixelRect::new(0, 0, 4, 1));
++        let at = |x: i32| c.pixel(x, 0).unwrap().r;
++        assert_eq!((at(0), at(3)), (0, 255), "the edges stay the pure pixels");
++        assert!(at(1) > 0 && at(1) < at(2) && at(2) < 255, "ramp: {at(1)} {at(2)}");
++        // the same picture on its own size: unchanged pixels (the plain path)
++        let mut d = Canvas::new(2, 1, PixelFormat::Rgba8).unwrap();
++        d.clear(Color::rgb(50, 50, 50));
++        d.draw_rgba(&rgba, 2, 1, PixelRect::new(0, 0, 2, 1));
++        assert_eq!((d.pixel(0, 0).unwrap().r, d.pixel(1, 0).unwrap().r), (0, 255));
++        // four pixels shrunk to one: the mean of all of them
++        let four = [0u8, 0, 0, 255, 255, 255, 255, 255, 100, 100, 100, 255, 200, 200, 200, 255];
++        let mut s = Canvas::new(1, 1, PixelFormat::Rgba8).unwrap();
++        s.clear(Color::rgb(50, 50, 50));
++        s.draw_rgba(&four, 2, 2, PixelRect::new(0, 0, 1, 1));
++        assert_eq!(s.pixel(0, 0).unwrap().r, 139, "the mean of 0, 255, 100 and 200");
++    }
++
++    #[test]
++    fn transparent_pixels_do_not_darken_the_blend() {
++        // half of the picture transparent: the visible half keeps its colour (no dark halo)
++        let rgba = [255, 0, 0, 255, 0, 0, 0, 0];
++        let mut c = Canvas::new(1, 1, PixelFormat::Rgba8).unwrap();
++        c.clear(Color::rgb(20, 20, 20));
++        c.draw_rgba(&rgba, 2, 1, PixelRect::new(0, 0, 1, 1));
++        let got = c.pixel(0, 0).unwrap();
++        assert!(got.r >= 127, "{got:?}");
++        assert!(got.g < 12 && got.b < 12, "no black leaks in: {got:?}");
++    }
+ }
+diff --git a/platform/ultar-ui/src/canvas/mod.rs b/platform/ultar-ui/src/canvas/mod.rs
+index d1d9591..5a7a501 100644
+--- a/platform/ultar-ui/src/canvas/mod.rs
++++ b/platform/ultar-ui/src/canvas/mod.rs
+@@ -10,6 +10,7 @@ mod damage;
+ mod group;
+ mod image;
+ mod pixels;
++pub mod resample;
+ mod shapes;
+ pub(crate) mod stroke;
+ 
+@@ -203,9 +204,10 @@ impl Canvas {
+     }
+ 
+     /// Draws an opaque picture of `width` × `height` pixels (`0xXXRRGGBB` little-endian, as
+-    /// the compositor sends window thumbnails) stretched onto `target` (nearest neighbour),
+-    /// clipped; replaces what is there. A picture whose bytes do not match its size draws
+-    /// nothing.
++    /// the compositor sends window thumbnails) onto `target`, resampled with the filtering of
++    /// [`resample`](crate::canvas::resample): bilinear when enlarged, the mean of the covered
++    /// area when shrunk; clipped, replacing what is there. A picture whose bytes do not match
++    /// its size draws nothing.
+     pub fn draw_scaled(&mut self, target: PixelRect, width: u32, height: u32, xrgb: &[u8]) {
+         let len = width as usize * height as usize * BPP;
+         let area = target.intersect(&self.clip).intersect(&self.bounds());
+@@ -213,19 +215,81 @@ impl Canvas {
+             return;
+         }
+         let (tw, th) = (target.width().max(1) as u64, target.height().max(1) as u64);
++        let (ax, ay) = (
++            resample::Axis::new(width, tw as u32),
++            resample::Axis::new(height, th as u32),
++        );
++        if ax.is_plain() && ay.is_plain() {
++            // the picture lands on its own grid: the pixel under each place, as before
++            for row in area.y0..area.y1 {
++                let sy = ((i64::from(row) - i64::from(target.y0)).max(0) as u64
++                    * u64::from(height)
++                    / th)
++                    .min(u64::from(height) - 1) as usize;
++                let (x0, x1) = (area.x0, area.x1);
++                let format = self.format;
++                let line = self.row_mut(row, x0, x1);
++                for (i, px) in line.chunks_exact_mut(BPP).enumerate() {
++                    let x = i64::from(x0) + i as i64 - i64::from(target.x0);
++                    let sx = (x.max(0) as u64 * u64::from(width) / tw)
++                        .min(u64::from(width) - 1) as usize;
++                    let at = (sy * width as usize + sx) * BPP;
++                    let (b, g, r) = (xrgb[at], xrgb[at + 1], xrgb[at + 2]);
++                    let value = match format {
++                        PixelFormat::Rgba8 => [r, g, b, u8::MAX],
++                        PixelFormat::Bgrx8 => [b, g, r, u8::MAX],
++                    };
++                    px.copy_from_slice(&value);
++                }
++            }
++            self.damage.add(area);
++            return;
++        }
++        let (x0, y0) = (
++            i64::from(area.x0) - i64::from(target.x0),
++            i64::from(area.y0) - i64::from(target.y0),
++        );
++        let columns = area.width() as usize;
++        let taps: Vec<(u32, &[u32])> = (0..columns)
++            .map(|k| ax.taps((x0 + k as i64).clamp(0, tw as i64 - 1) as u32))
++            .collect();
++        let weight = ax.total() * ay.total();
++        let (src_w, src_h) = (width as usize, height as usize);
++        let mut hbuf = vec![0u64; columns * 3];
++        let mut acc = vec![0u64; columns * 3];
++        let mut held = usize::MAX;
+         for row in area.y0..area.y1 {
+-            let sy = ((i64::from(row) - i64::from(target.y0)).max(0) as u64 * u64::from(height)
+-                / th)
+-                .min(u64::from(height) - 1) as usize;
+-            let (x0, x1) = (area.x0, area.x1);
++            let (ys, yw) = ay.taps((y0 + i64::from(row - area.y0)).clamp(0, th as i64 - 1) as u32);
++            acc.fill(0);
++            for (n, &wy) in yw.iter().enumerate() {
++                let sy = (ys as usize + n).min(src_h - 1);
++                if sy != held {
++                    held = sy;
++                    let line = &xrgb[sy * src_w * BPP..(sy + 1) * src_w * BPP];
++                    for ((sx, xw), col) in taps.iter().zip(hbuf.chunks_exact_mut(3)) {
++                        let mut hs = [0u64; 3];
++                        for (m, &wx) in xw.iter().enumerate() {
++                            let at = (sx as usize + m) * BPP;
++                            hs[0] += u64::from(line[at]) * u64::from(wx);
++                            hs[1] += u64::from(line[at + 1]) * u64::from(wx);
++                            hs[2] += u64::from(line[at + 2]) * u64::from(wx);
++                        }
++                        *col = hs;
++                    }
++                }
++                for (a, &v) in acc.iter_mut().zip(hbuf.iter().copied()) {
++                    *a += v * u64::from(wy);
++                }
++            }
+             let format = self.format;
+-            let line = self.row_mut(row, x0, x1);
++            let line = self.row_mut(row, area.x0, area.x1);
+             for (i, px) in line.chunks_exact_mut(BPP).enumerate() {
+-                let x = i64::from(x0) + i as i64 - i64::from(target.x0);
+-                let sx =
+-                    (x.max(0) as u64 * u64::from(width) / tw).min(u64::from(width) - 1) as usize;
+-                let at = (sy * width as usize + sx) * BPP;
+-                let (b, g, r) = (xrgb[at], xrgb[at + 1], xrgb[at + 2]);
++                let of = |v: u64| ((v + weight / 2) / weight).min(255) as u8;
++                let (b, g, r) = (
++                    of(acc[i * 3]),
++                    of(acc[i * 3 + 1]),
++                    of(acc[i * 3 + 2]),
++                );
+                 let value = match format {
+                     PixelFormat::Rgba8 => [r, g, b, u8::MAX],
+                     PixelFormat::Bgrx8 => [b, g, r, u8::MAX],
+diff --git a/platform/ultar-ui/src/paint.rs b/platform/ultar-ui/src/paint.rs
+index 18cb46a..e219244 100644
+--- a/platform/ultar-ui/src/paint.rs
++++ b/platform/ultar-ui/src/paint.rs
+@@ -184,7 +184,8 @@ impl<'a> Painter<'a> {
+     }
+ 
+     /// Draws an opaque picture (`0xXXRRGGBB` little-endian rows, e.g. a window thumbnail)
+-    /// stretched onto `rect`; see [`Canvas::draw_scaled`].
++    /// onto `rect`, resampled with the canvas filtering (nothing repeated, nothing dropped);
++    /// see [`Canvas::draw_scaled`].
+     pub fn image(&mut self, rect: Rect, width: u32, height: u32, xrgb: &[u8]) {
+         let area = PixelRect::covering(&self.snap(rect));
+         self.canvas.draw_scaled(area, width, height, xrgb);
+@@ -294,10 +295,12 @@ impl<'a> Painter<'a> {
+         self.canvas.blend_rect(area, color.with_alpha(self.opacity));
+     }
+ 
+-    /// Strokes the inside border of a rectangle with `width` logical points.
++    /// Strokes the inside border of a rectangle with `width` logical points. The stroke
++    /// becomes a whole number of device pixels: at 150 % or 250 % a one-point border would
++    /// otherwise end on a half pixel and look soft instead of sharp (sharpness order).
+     pub fn stroke(&mut self, rect: Rect, radius: Option<Radius>, width: f32, color: Color) {
+         let r = self.radius(radius);
+-        let w = (width * self.env.scale).max(1.0);
++        let w = (width * self.env.scale).round().max(1.0);
+         self.canvas
+             .stroke_rrect(self.snap(rect), r, w, color.with_alpha(self.opacity));
+     }
+diff --git a/platform/ultar-ui/src/text/colour.rs b/platform/ultar-ui/src/text/colour.rs
+index ccf2361..b477e36 100644
+--- a/platform/ultar-ui/src/text/colour.rs
++++ b/platform/ultar-ui/src/text/colour.rs
+@@ -16,7 +16,8 @@ use rustybuzz::Face;
+ /// A colour, premultiplied: red, green, blue, alpha from 0 to 1.
+ pub(super) type Px = [f32; 4];
+ 
+-/// Longest edge that is painted; a bigger glyph is painted this large and drawn enlarged.
++/// Longest edge that is painted; a bigger glyph is painted this large and drawn enlarged –
++/// with the canvas filtering, so the enlargement shows no steps (sharpness order).
+ const MAX_EDGE: f32 = 512.0;
+ /// Some pictures reach over the glyph's cell (its advance, the font's ascent and descent) by up to
+ /// this much of an em on each side.
 diff --git a/platform/ultar-ui/src/widgets/containers.rs b/platform/ultar-ui/src/widgets/containers.rs
 index ca1c523..8b94316 100644
 --- a/platform/ultar-ui/src/widgets/containers.rs
@@ -668,3 +1390,144 @@ index bc4ccbc..472e04c 100644
  focus_ring = "info"        # colour role of the focus ring (DESKTOP-SPEC §3: blue next to the gold)
  spinner_sweep = 0.75       # share of the circle a progress ring draws
  busy_segment = 0.33        # share of the track the segment of a busy bar covers
+diff --git a/platform/ultar-wayland/src/pixels.rs b/platform/ultar-wayland/src/pixels.rs
+index 43413ae..fe3e2fc 100644
+--- a/platform/ultar-wayland/src/pixels.rs
++++ b/platform/ultar-wayland/src/pixels.rs
+@@ -142,23 +142,131 @@ pub fn crop(src: &Image, r: Rect) -> Image {
+     out
+ }
+ 
+-/// `src` scaled to `width × height` (nearest neighbour).
++/// `src` scaled to `width × height`: enlargement mixes the neighbouring pixels (bilinear,
++/// edges clamped), shrinking gives the mean of the covered area — a client that draws its
++/// picture for another scale comes onto a HiDPI screen without a mosaic of dropped or
++/// repeated pixels (sharpness order of 26.12.2026). Channels carry straight alpha here, so
++/// colours are averaged weighted by their own alpha: a transparent part colours nothing.
+ pub fn scale(src: &Image, width: u32, height: u32) -> Image {
+     let (width, height) = (width.max(1), height.max(1));
+     if (width, height) == (src.width, src.height) {
+         return src.clone();
+     }
++    let (ax, ay) = (Axis::new(src.width, width), Axis::new(src.height, height));
++    let total = ax.total * ay.total;
++    let (sw, sh) = (src.width as usize, src.height as usize);
+     let mut out = Image::new(width, height);
++    let mut acc = vec![0u64; (width as usize) * 4];
+     for y in 0..height {
+-        let sy = (u64::from(y) * u64::from(src.height) / u64::from(height)) as u32;
+-        for x in 0..width {
+-            let sx = (u64::from(x) * u64::from(src.width) / u64::from(width)) as u32;
+-            out.data[(y * width + x) as usize] = src.data[(sy * src.width + sx) as usize];
++        let (ys, yw) = ay.taps(y);
++        acc.fill(0);
++        for (n, &wy) in yw.iter().enumerate() {
++            let sy = (ys as usize + n).min(sh - 1);
++            let row = &src.data[sy * sw..sy * sw + sw];
++            for (cx, col) in acc.chunks_exact_mut(4).enumerate() {
++                let (sx, xw) = ax.taps(cx as u32);
++                for (m, &wx) in xw.iter().enumerate() {
++                    let word = row[(sx as usize + m).min(sw - 1)];
++                    let (a, r, g, b) = (
++                        u64::from(word >> 24),
++                        u64::from((word >> 16) & 0xff),
++                        u64::from((word >> 8) & 0xff),
++                        u64::from(word & 0xff),
++                    );
++                    let w = u64::from(wx) * u64::from(wy);
++                    col[0] += a * w;
++                    col[1] += r * a * w;
++                    col[2] += g * a * w;
++                    col[3] += b * a * w;
++                }
++            }
++        }
++        for (dst, px) in out.data.iter_mut().zip(acc.chunks_exact(4)) {
++            let ink = px[0];
++            let a = ((ink + total / 2) / total).min(255) as u32;
++            let of = |v: u64| {
++                if ink == 0 {
++                    0u32
++                } else {
++                    (((v + ink / 2) / ink).min(255)) as u32
++                }
++            };
++            *dst = a << 24 | of(px[1]) << 16 | of(px[2]) << 8 | of(px[3]);
+         }
+     }
+     out
+ }
+ 
++/// Taps of one axis: bilinear when the picture grows, box overlaps when it shrinks.
++/// Weights of one destination pixel add up to `total` (integer, no rounding between).
++struct Axis {
++    start: Vec<u32>,
++    begin: Vec<u32>,
++    len: Vec<u32>,
++    weight: Vec<u32>,
++    total: u64,
++}
++
++impl Axis {
++    fn new(src: u32, dst: u32) -> Axis {
++        let (src, dst) = (src.max(1), dst.max(1));
++        let mut axis = Axis {
++            start: Vec::with_capacity(dst as usize),
++            begin: Vec::with_capacity(dst as usize),
++            len: Vec::with_capacity(dst as usize),
++            weight: Vec::with_capacity(2 * dst as usize),
++            total: 1,
++        };
++        if src >= dst {
++            let (d, s) = (u64::from(dst), u64::from(src));
++            axis.total = s;
++            for x in 0..dst {
++                let (lo, hi) = (x * s, (x + 1) * s);
++                let first = (lo / d) as u32;
++                let last = ((hi + d - 1) / d).min(s).max(first + 1);
++                axis.start.push(first);
++                axis.begin.push(axis.weight.len() as u32);
++                axis.len.push(last - first);
++                for p in first..last {
++                    let w = hi.min(u64::from(p + 1) * d) - lo.max(u64::from(p) * d);
++                    axis.weight.push(w.min(u64::from(u32::MAX)) as u32);
++                }
++            }
++        } else {
++            axis.total = u64::from(2 * dst);
++            let den = i64::from(2 * dst);
++            for x in 0..dst {
++                let centre = i64::from(2 * x + 1) * i64::from(src) - i64::from(dst);
++                let first = centre.div_euclid(den);
++                axis.begin.push(axis.weight.len() as u32);
++                if first < 0 || first >= i64::from(src - 1) {
++                    axis.start.push(first.clamp(0, i64::from(src - 1)) as u32);
++                    axis.len.push(1);
++                    axis.weight.push(axis.total as u32);
++                } else {
++                    let frac = (centre - first * den) as u32;
++                    axis.start.push(first as u32);
++                    if frac == 0 {
++                        axis.len.push(1);
++                        axis.weight.push(axis.total as u32);
++                    } else {
++                        axis.len.push(2);
++                        axis.weight.push(axis.total as u32 - frac);
++                        axis.weight.push(frac);
++                    }
++                }
++            }
++        }
++        axis
++    }
++
++    fn taps(&self, x: u32) -> (u32, &[u32]) {
++        let b = self.begin[x as usize] as usize;
++        let n = self.len[x as usize] as usize;
++        (self.start[x as usize], &self.weight[b..b + n])
++    }
++}
++
+ /// `r` inside `width × height`, or nothing.
+ pub fn clip(r: &Rect, width: u32, height: u32) -> Option<Rect> {
+     let x0 = i64::from(r.x).clamp(0, i64::from(width));

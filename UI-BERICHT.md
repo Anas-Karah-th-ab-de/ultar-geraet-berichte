@@ -209,3 +209,113 @@ Außerhalb des Repos: `UI-BERICHT.md` (diese Datei).
 
 Keine neuen Dateien im Repo, keine neuen Abhängigkeiten, keine Schriftdateien, keine Schlüssel,
 keine Kommandos über Lese-/Suchhilfe und Datei-/Ordnerpflege hinaus, keine git-Vorgänge.
+
+## 7. Schärfe (Folgeauftrag `AUFTRAG-SCHAERFE.md`, Stand 26.12.2026)
+
+Grundlagen wie oben: nicht gebaut, nicht getestet, nichts gesehen. Alle Regeln von
+`AUFTRAG-UI.md` gelten weiter; dieser Abschnitt ergänzt die Punkte 1–4 und die Grafikeinheit.
+
+### 7.1 Geprüft: was schon scharf war (Befund aus dem Code)
+
+- **Native Auflösung:** Der Compositor malt jeden Output in dessen Gerätepixeln
+  (`render.rs`: Rahmen = `output.width × height`); die Bildschirme erhalten die vom Displaydienst
+  gesetzte Mode. Puffergrößen der Flächen = Punkte × Maßstab (`ultar-surface/ui.rs device_size`,
+  `ultar-shell-host/surface.rs`), Titelstreifen, Zeigerbilder, displaynummern, Eckenmasken und
+  Schattenprofile sind je `scale_milli` gezinst und in Gerätepixeln gerechnet
+  (`to_device`/`Rect::scale_round` → ganze Pixel). Bei Maßstab 2,0 und 1,5 wird nativ gezeichnet,
+  nirgends hochskaliert, wenn Fläche und Bildschirm denselben Maßstab haben
+  (`render/surface.rs`: 1:1-Kleben; „staucht und streckt nichts“, N-171). Maßstäbe 100–300 % in
+  25-%-Stufen (`output.rs`), Vorschlag aus 96 dpi und Kantenlänge.
+- **Schrift:** Konturen werden pro Zielgröße in Gerätepixeln rasterisiert
+  (`text/raster.rs`, Schlüssel enthält `size_bits`), Wasserwaage auf ganzen Pixel,
+  4 Subpixel-Stufen wagerecht (`SUBPIXEL_STEPS`), Glättung durch Flächendeckung; Größen kommen
+  allein aus `[type]` in `design/tokens.toml` (`paint/env.rs text_style`, ein Aufrufer im System).
+  Kein Hinting: es gibt keinen TrueType-Interpreter – auf 4K-Skalen ist unhintiertes Rastern der
+  Zeitgemäßere Weg (die Formen treffen das Pixelraster direkt); bei 100 % bleibt die Feder leicht
+  weicher. Bewusst nicht geändert (Berichtspflicht).
+- **Symbole/Rundungen/Schatten:** System-Symbole sind Vektorpfade, je Zielgröße und Strichbreite
+  neu gerastert (`icon/raster.rs`, MAX_ICON_EDGE 1024); Eckenmasken mit 4×4-Vielfachabastung,
+  Schatten separabel über Gaußprofile in Gerätepixeln (`pixels.rs`). Größen aus den Tokens.
+
+### 7.2 Was unscharf war und jetzt geändert ist
+
+| Stelle | War | Jetzt |
+|---|---|---|
+| `ultar-compositor/src/pixels.rs scale()` | nearest neighbour (Fenster auf anderem Maßstab, Spiegelmodus, Übersicht-Daune in `state/workspaces.rs`) | bilinear beim Vergrößern, Flächenmittel beim Verkleinern – mit derselben Tastleiter aus dem Werkzeugkasten (`ultar_ui::canvas::resample`); 1×1-Farbkacheln (Scrim, Flash, Helfer-Ring, Vorschau) bleiben Pixel für Pixel wie zuvor |
+| `ultar-ui/src/canvas` `draw_scaled`, `draw_rgba(_faded)` | nearest | derselbe Filter mit exakten Ganzzahl-Gewichten; 1:1-Fallschleife unverändert (Emojis, Eigenbilder gleicher Größe: bytegleich wie heute); RGBA-Quellen alpha-gewichtet gemittelt (kein dunkler Saum) |
+| `ultar-desktop/src/model/wallpaper.rs cover()` | nearest-Auszug und -Abtastung der Tapete | gefüllt wie oben; Zuschnitt unverändert |
+| `apps/ultar-images/src/change.rs smaller()` | Mittel aus höchstens 3×3 Taps | echte Flächenmittel über alle überdeckten Pixel (Tapete aus großem Foto aliast nicht mehr) |
+| `platform/ultar-wayland/src/pixels.rs scale()` (Client-Puffer/Viewport) | nearest | derselbe Filter (gerader Alpha, alpha-gewichtet) |
+| `apps/ultar-files/src/view/glance.rs canvas()` | nearest | Flächenmittel, Grundfarbe bleibt |
+| `ultar-ui/src/paint.rs stroke()` | Strichbreite = Punkte × Maßstab ungerundet (bei 125/150/250 % auf halben Pixeln) | ganze Gerätepixel (`round().max(1)`); bei 100/200 % identisch zu heute |
+
+Neue Datei im Code: `platform/ultar-ui/src/canvas/resample.rs` (die Tastleiter). Werkzeugkasten,
+Compositor, Shell-Tapete und die Bild-Bereiter in „Fotos“/„Dateien“ benutzen genau sie; die
+Wayland-Brücke liegt außerhalb dieser Abhängigkeitskante und führt dieselbe Mathematik in einer
+kleinen eigenen Kopie. Keine neuen Abhängigkeiten.
+
+### 7.3 Bewusst unverändert
+
+- **Mischung/Gamma:** alles mischt in 8-Bit-sRGB-Bytes (Toolkit `blend.rs`, Compositor `over()`,
+  Glas). Genau das ist durch die Entwurfstafeln gesetzt und geprüft
+  (`design_conformance.rs blend_flat` mit Vergleichstest ans Toolkit, `check.py` rechnet `rgba()`
+  in Gamma-Räumen, `boards.rs` ±2, `shots.rs over()`, QEMU-Farbzähler). Lineares Licht wäre ein
+  anderer Rechenraum und würde jede freigegebene Tafel und Goldbilder ungültig machen – Frage 5.
+- **Lupe** (`effects.rs magnify`): nearest per Bauabsicht (Rahmengrenzen-Zugordnung, Tests),
+  nicht angefasst.
+- **Icon-Strichbreite** wird NICHT auf ganze Pixel gerundet – bei 100 % wiche sie von den
+  freigegebenen Tafeln ab (1,5 pt ist dort Vorgabe); die Ränder der Rahmen sind der Punkt, an dem
+  halbe Pixel sonst weich aussehen (7.2, letzte Zeile).
+- **Deckel** `colour.rs MAX_EDGE 512` (Riesen-Emoji) und Eigenbilder ≤128 px bleiben; sie wirken
+  jetzt weich gefiltert statt blockig.
+- **Rundungs-Blut** „letzte Spalte/Zeile geht weiter“ (`render/surface.rs`): bleibt (Fehlfarbe
+  statt Naht, kommt nur bei ±2 px Versatz vor).
+- **GPU:** Die vorhandene Grafikschicht (`system/hal/ultar-hal-gfx`, Intel-`xeblit`) kennt nur
+  eine Kopier-Engine, ist per `ULTAR_GPU_BLIT=1` aus und hat keinen einzigen gemessenen Rahmen
+  aufs Bildschirm gebracht (OFFEN-PLAN 4.5a; `docs/technik/treiber.md` 26.12.2026). Einen
+  Shader-Weg (Weichzeichner, Skalar) gibt es im Compositor nicht. Diese Änderungsmacht habe ich
+  daher nicht genutzt: alles Neue läuft in Software, ohne GPU unverändert (QEMU, fremde
+  Hardware), und die Bildzeit-Grenzen der Prüfungen blieben, wie sie sind – in den gemessenen
+  Pfaden (r3_perf, w4_backdrop) liegt kein Resampling; gefiltert wird nur dort, wo heute schon
+  skaliert wurde, und 1:1-Bilder gehen weiter durch die unveränderte Fallschleife.
+
+### 7.4 Ungeprüft (Pflichtschritte beim nächsten Bau; Reihenfolge wie §4)
+
+1. `ULTAR_TOKENS=$PWD/design/tokens.toml cargo test -p ultar-ui -p ultar-compositor -p
+   ultar-wayland -p ultar-desktop -p ultar-images -p ultar-files` – die angepassten Proben zuerst
+   gegenprüfen: `canvas/image.rs` (Rampe 170/85), `canvas/resample.rs`, `pixels_tests.rs`
+   (`scaling_mixes_instead_of_repeating_or_dropping` statt `nearest_neighbour_scaling`),
+   `compositor resample.rs`, `model/wallpaper.rs` (neue Mischungswerte `[3,5]`),
+   `change.rs` (127→128), `glance.rs` (`[71,15,23]`). Keine Prüfung gelöscht oder weicher
+   gemacht; alle alten 1:1- und Kachel-Werte bleiben exakt.
+2. Bildzeit-Tore wie in §4.2 (`r3_perf`, `w4_backdrop`, A/B): keine neuen heißen Pfade;
+   Verkleinern ist teurer als vorher (Flächenmittel statt Ein-Zell-Abtast) – betrifft
+   Tapetenwechsel, Daumen und Übersicht-Aufbau, nicht den Rahmenlauf.
+3. Goldbilder: ändern sich, wo Bitmaps skaliert wurden (Übersicht, Eigenbilder auf Kacheln,
+   Emojis >512 px) und wo Linien bei 125/150/250 % jetzt ganz Pixel treffen; bei 100 % und 200 %
+   mit lauter 1:1-Bildern bleiben sie gleich. Ansehen ist wieder die eigentliche Abnahme.
+4. QEMU-Tore: laufen mit Maßstab 1 und ganzzahligen Rändern – erwartbar unverändert; Proben mit
+   anderem Maßstab sehen die neuen Rahmenpixel.
+5. Echtes 4K: alles oben ist Rechenarbeit am Quelltext. Ein scharfer Eindruck auf 4K braucht
+   einen 4K-Schirm und einen Blick darauf; gesehen und getestet ist davon nichts.
+
+### 7.5 Fragen an den Inhaber (ergänzend)
+
+1. Lineares Licht beim Mischen (dünne Schrift auf dunklem Grund, Gläser, Schatten weicher)?
+   Kostet: alle Tafeln neu freigeben, alle Goldbilder, QEMU-Proben und die A/B-Basiskurve.
+2. Übersicht-Daumen gleich in Zielgröße erzeugen (heute 512×384 und gemittelt) – eigener Punkt?
+3. Maßstab-Vorschlag ohne Bildschirm-Größe steht auf 100 % (3840-Punkt-Zeilen auf 4K winzig,
+   aber scharf); soll ein 4K-Schirm ohne EDID-Maße automatisch auf 150/200 % gehen?
+
+### 7.6 Geänderte Dateien (Schärfe, vollständig, alle unter `repo\`)
+
+- `platform/ultar-ui/src/canvas/resample.rs` (neu), `canvas/mod.rs`, `canvas/image.rs`,
+  `src/paint.rs`, `src/text/colour.rs` (nur Doku)
+- `platform/ultar-compositor/src/resample.rs` (neu), `src/lib.rs`, `src/pixels.rs`,
+  `src/render/surface.rs` (nur Doku), `src/pixels_tests.rs`
+- `platform/ultar-wayland/src/pixels.rs`
+- `platform/ultar-desktop/src/model/wallpaper.rs` (Code + Testwerte)
+- `apps/ultar-images/src/change.rs` (Code + Testwert), `apps/ultar-files/src/view/glance.rs`
+  (Code + Testwerte)
+- `docs/technik/oberflaeche.md` (ein Punkt mehr: alles in Gerätepixeln, gefiltert umgerechnet)
+- Außerhalb des Repos: `UI-BERICHT.md` (dieser Abschnitt)
