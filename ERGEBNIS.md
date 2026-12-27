@@ -30,6 +30,7 @@ Betroffene Punkte: 2.6a, 2.6b (OFFEN-PLAN.md:63-64).
 - **befunde: unklar/fehlgeschlagen.** Store-Seite fuer `km-code-craft.codewerk` (System-App) zeigte 40 s lang
   nicht „wurde nicht gefunden“ — entweder laengere Ladezeit oder fehlende Meldung fuer System-Apps.
 - **9.11: unklar.** Nach „Immer erlauben“ kam „Keine Kamera“ nicht binnen 30 s; passt zum Punkt 5.2a
+  (Kamera/Bild-Modell am Geraet). Kennwort war fernab nicht geleakt („ok fehlt: pruefwort1“).
 Protokoll (Auszug, stand-Ausgabe) auch gespeichert: protokolle/neu-store.txt.
 
 ## 2) Ablauf „fremd“ — 17:14:13 bis 17:41:57, 26.12.2026 (Protokoll: protokolle/neu-fremd.txt)
@@ -170,6 +171,7 @@ Betroffene Punkte: 5.2a, 5.3b, 5.3c, 5.10, 5.12, 5.14c (OFFEN-PLAN.md:104-106, 1
 ### Geraetepunkte (Braucht: Geraet)
 | Punkt | Urteil | Beleg (Zeile im Auszug) |
 |---|---|---|
+| **5.2a Fenster lesen, erst nach Zustimmung; Kennwortfeld nie** | **bestanden** (Kern des Punktes erstmals gruen) | „OK 5.2a“, „OK 5.2a-b“; Bild-Teil „ABBRUCH 5.2a-c“ — dafuer fehlt weiter das Bild-Modell („Empfohlen: … Bilder = qwen2.5-vl-7b“, nur Text-Modell am Geraet; „FEHLER nicht gefunden: GERAET-MODELL: 0 Fehler“) |
 | **5.3b Fensterplaetze merken/wiederherstellen** | **teilbestanden** | „OK 5.3b“ und im Endbericht „OK 5.3b Arbeit: 4 gemerkte Fensterplätze“; aber Vorschlagskarte „Machen“: „ABBRUCH 5.3b-v“, am Ende steht „assistant.suggest … false“ — der eigentliche Knopf ist damit weiter ungeprueft (OFFEN-PLAN.md:105) |
 | **5.3c Dokumente mit Quelle / Netzsuche ueber Tor** | **teilbestanden** | „OK 5.3c“ (Rechnung, Betrag+Seite mit Quelle), „OK 5.3c-b“ (Dokument zu einer Person); „FEHLER 5.3c-n“ — Netzsuche ueber Tor wieder nicht gegruent (wie g1-browser.txt:89-102) |
 | **5.10 Ablauf mit Ausloeser, Frage, zweites Nein** | **bestanden** | „OK 5.10“; Endbericht: „OK 5.10 Ablauf hell.uflow lief zuletzt 1798307970“ (Laufzeit heute); Aufräumen loeschte `flows/hell.*` — Punkt OFFEN-PLAN.md:109 erfuellt |
@@ -180,6 +182,7 @@ Betroffene Punkte: 5.2a, 5.3b, 5.3c, 5.10, 5.12, 5.14c (OFFEN-PLAN.md:104-106, 1
 - **5.11: fehlgeschlagen.** „ABBRUCH 5.11“ und Endbericht „FEHLER 5.11 helferbrief.docx: der Satz am Ende
   steht nicht darin“ — Anfuegen eines Satzes an ein Dokument scheitert wirklich (nicht nur Dialogzeit).
 - **5.1g: FEHLER** („Womit und wie schnell er rechnet“). Im Lauf: „Gerät: … GPU –“ — der Helfer rechnet
+  aktuell auf der CPU; fuer G1 erwartet OFFEN-PLAN/PLAN ueber 100 Token/s ueber die Grafikeinheit. Passt zu
   **4.5c** (KI-Einheit braucht signiertes Laufzeitpaket, OFFEN-PLAN.md:90): ohne Paket keine Beschleunigung.
 - **uhr: FEHLER** (Uhrzeit-Auskunft ohne Modell, Befund 26.12. laut liste) und **11.24c / 11.21: ABBRUCH**
   (zuletzt--Menueeintrag; kleine App bauen) — Rueckfall-Warnungen, Details oberhalb des Auszugs.
@@ -200,6 +203,7 @@ Betroffene Punkte: 9.6a (OFFEN-PLAN.md:160), 9.9c, 5.2b, 5.7, 9.3/9.3a/9.21 (Fre
   (CT1000E100SSD8); die nicht-ultar Platte (nvme0n1, Boot Fat + Files Ext4 — Ubuntu-Seite) wurde **nur
   aufgelistet, nichts geaendert** (Vorher/Nachher-Hash gleich). Kein Kennwert/Geheimnis ausgegeben.
 - **9.6a (fremde verschluesselte Partition): weiterhin nicht geprueft.** Die Liste zeigt auf nvme0n1 nur
+  „Unknown“-Partitionen ohne LUKS-Merkmal; ein Oeffnen per Kennwort fand nicht statt. Grund wie in PLAN.md:
   Ubuntu-Platte tabu, keine andere solche Partition belegt, SD-Leser fehlt — **OFFEN, Handarbeit noetig**.
 - **5.2b bestanden** (Text aus Foto und aus gescannter Seite) — erwaehnenswert, weil dafuer kein Bild-Modell
   noetig war: OCR laeuft eigener Weg; das Bild-Modell fehlt weiter nur fuer 5.2a-c.
@@ -357,3 +361,396 @@ Betroffene Punkte: 4.3c, 4.3d, 7.24, 8.3 (OFFEN-PLAN.md:87-88, 139, 151) — **k
   (liste/start/warten/stand/geraet); Geraeteskripte unter Documents/ultar-fern wurden nicht gelesen
   (Zugriff nicht erlaubt, AUFTRAG.md-Konvention wie in PLAN.md).
 
+
+---
+
+# Paket 9019 (main cc35fad) — Testsitzung am echten Geraet G1, 27.12.2026
+
+## Rahmen dieser Sitzung
+- **Paket:** 9019 (Zweig main, cc35fad, enthaelt die Korrekturen aus FIXES.patch / ERGEBNIS-FREMD.md).
+  Beleg auf dem Geraet: alle `/usr/bin/ultar-*` mit Datum **27.12.2026 02:21**; Pruefskripte unter
+  `/data/ultar/entwickler-heim/geraet` mit 27.12. 00:06; Geraet neu gestartet vor Sitzungsbeginn
+  (`uptime` 1 min um 10:38 UTC, d. h. die Dienste laufen jetzt den neuen Stand).
+- **Wichtig:** In der Nacht (02:26–03:11 Geraetzeit) lief bereits eine Kette (u. a. store, ayo) — diese
+  startete nur 5 min nach dem Einspielen der Dateien und VOR dem Neustart von 10:37 UTC. Ob ihre
+  Ergebnisse schon vom neuen Laufstand kamen, ist nicht belegt. **Diese Sitzung faehrt deshalb alle
+  Ablaeufe selbst und wertet nur eigene Protokolle aus** (Reihenfolge wie aufgetragen:
+  store, fremd, medien, ober, kamera, personen, verbund, ayo, dateien, bluetooth, ton, browser, vpn, wlan).
+- Vorbedingungen aus der letzten Sitzung weiterhin pruefbeduerftig: `heimgeraet.py`, `vpnprobe`,
+  `vpnfern.sh` waren um 10:35 UTC NICHT auf dem Geraet (Suche ueber /data, maxdepth 4).
+- Regeln: bestanden nur mit OK-Zeile im Protokoll; Ubuntu-Platte unberuehrt; keine Schluessel/Kennwoerter.
+- **Betreibermeldung, 27.12. gegen 12:40:** Es ist **kein Pruefgeraet angeschlossen**. Alle Schritte, die das
+  Pruef-/ESP-Geraet brauchen (esp-Kommandos, Pruefstick-Formatierteile mit Gegenstelle, Pruefnetz-Gegenstellen),
+  sind in dieser Sitzung **unverifiziert** — nicht als Geraetefehl gewertet, sondern wie aufgetragen
+  „ignorieren / unverifiziert“ behandelt (betrifft u. a. store 9.11-esp, ton/bluetooth-esp-Anteile,
+  browser „pruefgeraet“/„heimnetz“ mit Gegenstelle, wlan, dateien-stick-* Teile).
+## P1) Ablauf „store“ — 11:38:31 bis 11:43:39, 27.12.2026 (Protokoll: protokolle/p9019-store.txt)
+
+Betroffene Punkte: 2.6a (OFFEN-PLAN.md:63), 2.6b (OFFEN-PLAN.md:64); dazu 2.13, 2.14 (OFFEN-PLAN.md:261-262),
+9.11, befunde.
+
+| Abschnitt | Ergebnis | Beleg (Protokollzeile) |
+|---|---|---|
+| vor, einbau, 2.13, 2.14 | bestanden | „OK vor / OK einbau / OK 2.13 / OK 2.14“ |
+| **2.6a** | **bestanden** (alt: fehlgeschlagen) | „OK 2.6a“; im Abschnitt: „klick =Platz freigeben und fortfahren“, „warte Verwalter-Berechtigung: ja“, „warte =Öffnen: ja“, „ok sheet 0“ — die Fuell-/Freigabe-Kette laeuft jetzt durch; das alte Hindernis „fallocate: Function not implemented“ (26.12., 17:11:57) tritt nicht mehr auf |
+| leer | bestanden | „geraet-store: leer OK“, „ok leer OK“; Frei nach dem Leeren: „frei: 831743 MiB“ |
+| **2.6b** | **unklar (mittelbar bedient, keine eigene OK-Zeile)** | Die Ansicht „Kein Platz“ und der Knopf „Platz freigeben und fortfahren“ wurden erreicht und geklickt (Zeile „klick =Platz freigeben und fortfahren“ im Abschnitt 2.6a), aber die Zusammenfassung fuehrt nur „OK 2.6a“, kein „OK 2.6b“. Nach der Regel „bestanden nur mit OK-Zeile“ bleibt 2.6b hier **unklar-vielversprechend** |
+| befunde | fehlgeschlagen (Abbruch), besser als alt | „ABBRUCH bei „blaettere Handbuch“: „Handbuch“ kam beim Rollen nicht“ — die alte Kernpruefung „wurde nicht gefunden“ ist jetzt GRUEN („warte wurde nicht gefunden: ja“); neu abgebrochen wird spaeter beim Rollen nach „Handbuch“ in der Installiert-Liste. Ursache (vermutet): Liste laesst sich nicht weit genug rollen (Eintrag unterhalb der Rollgrenze oder Rollhuehe), kein Store-Funktionsfehler der App-Details |
+| 9.11 (Netz-Kennwort) | Geraeteteil bestanden, Pruefgeraeteteil **unverifiziert** | Die Geraet-Pruefungen waren gruen: „ok fehlt: pruefwort1“, „weg Der Code nennt das Netz: ja“, „kein Pruefnetz“ → „ok kein Pruefnetz“ (der alte „FEHLER da: Pruefnetz“ ist damit behoben). Abbruch erst danach: „esp U 0 -> BEREIT“ → „ABBRUCH bei „esp U 0““ — Aufloesung durch Betreibermeldung (27.12., 12:40): **es ist kein Pruefgeraet angeschlossen**. Die esp-Schritte sind damit nicht widerlegt, sondern **unverifiziert**; kein Geraetedefekt |
+
+- **Wichtigster Unterschied zum alten Paket: 2.6a von „fehlgeschlagen“ auf „OK“** (Kern der Korrektur wirksam).
+- 2.13/2.14 bestaetigt wie am 26.12.; Update-Kette lief („aufgehoben: km-code-craft.appbuilder 0.0.1“ beim Leer-Abschnitt).
+## P2) Ablauf „fremd“ — zwei Laeufe 11:44:13–12:08:40 und 12:08:55–12:21:16, 27.12.2026
+(Protokoll-Auszuege: protokolle/p9019-fremd.txt, protokolle/p9019-fremd2.txt)
+
+Betroffene Punkte: 2.23 (OFFEN-PLAN.md:68), 9.6d (OFFEN-PLAN.md:161); dazu 2.21a, 3.1, 2.19.
+
+**Situation:** Der erste Lauf brach schon in `vor`, weil der Zielordner `/data/geraet-fremd` fehlte
+(„cp: can't create '/data/geraet-fremd/geraet-fremd.sh': No such file or directory“ — der neue `vor`-Schritt
+kopiert die Skripte, legt den Ordner aber nicht selbst an; Vorbereitungsfehler des Pruefstands, nicht des
+Geraets). Der Ordner wurde per root angelegt und die drei Skripte aus `/data/ultar/entwickler-heim/pr-fremd/`
+kopiert, danach ein zweiter sauberer Lauf.
+
+| Abschnitt | Ergebnis (2. Lauf) | Beleg / Grund |
+|---|---|---|
+| vor, angebot, zeit, 2.21a | bestanden | „OK vor / OK angebot / OK zeit / OK 2.21a“ (nach der Ordner-Reparatur) |
+| **2.23** | **fehlgeschlagen (Abbruch)** — Grund: Pruefmittel fehlen | „ABBRUCH 2.23“ (die Abbruchzeile selbst liegt nicht mehr im Protokoll-Fenster, nur die Ergebnisspalte);
+der Lauf setzt den fremden Bereich voraus, der auf `linux.tar`/`foreigninstall` aufbaut — beide Archive sind auf dem Geraet NICHT vorhanden („GERAET-EINBAU: FEHLER (kein Archiv /data/geraet-fremd/linux.tar)“, „GERAET-EINBAU: FEHLER (kein /data/geraet-fremd/foreigninstall)“; Suche ueber /data ohne Fund). Der Android-Teil (887-MiB-Baustein) war dagegen eingebaut („BAUSTEIN foreign.android-apps: eingebaut ... 887 MiB“, „EINBAU foreign.android-apps: OK“) — fuer die Kernfrage von 2.23 (Startabbild in Sekunden, Fenstertitel, Geratesprache) fehlt damit die App auf dem Bereich. **Kein Geraetedefekt nachweisbar; 2.23 in dieser Sitzung nicht erneut bestaetigt** (alt: „OK 2.23“, 26.12. 17:41) |
+| 3.1a / 3.1b / 3.1c | fehlgeschlagen (Abbruch) | gleiche Ursache (fehlende Pruef-Archive linux.tar/foreigninstall) |
+| **9.6d** | **unklar — nicht geprueft** | „ABBRUCH bei „app foreign.deb-gtk4editor“: ... لا يوجد تطبيق مثبّت بهذا الاسم“ (Programm nicht installiert, weil foreigninstall fehlt). Die im OFFEN-PLAN.md:161 gemeldete Behebung („eigenes leeres Fenster“, „Haengen nach Abbrechen“) konnte **nicht** am Geraet belegt werden — Pruefmaterial fehlt, nicht Geraetefehler |
+| 9.6d-android | unklar — nicht geprueft | „ABBRUCH 9.6d-android“, gleiche Ursache |
+| bereich | fehlgeschlagen (Fehlermeldung) | „FEHLER bereich“ — „GERAET-EINBAU: FEHLER (kein Archiv ...)“ |
+| zeiten | bestanden | „OK zeiten“; im Lauf: „ok SETZEN OK“, „ok VORLAGE OK“ |
+| 2.19 / 2.19h | fehlgeschlagen (Abbruch) | „ABBRUCH 2.19“ / „ABBRUCH 2.19h“ — foreigninstall fehlt, `foreign.deb-mousepad` nicht installiert |
+| weg, 3.1, ende | bestanden | „OK weg / OK 3.1 / OK ende“ — der Store-Weg (887 MiB aus dem Netz) laeuft komplett durch: „GERAET-BAUSTEINE: ALLES OK“, „BEREICH: 26.04.20261220 windows=1 android=1“; in beiden Laeufen OK |
+
+- **Nebenbefund — Punkt 3.25 (Fernselbsttest, OFFEN-PLAN.md:77):** nach dem zweiten fremd-Lauf liegt auf dem
+  Geraet `/data/ultar/ferntest/` mit `protokoll.txt` (205 Zeilen, laufend geschrieben: Boot, „[w^x] selbsttest
+  ok“, Treiber, WLAN, USB) und `lauf.txt` = „274 2764.45 2764.45“ (Zeilenzahl + Stand in Sekunden) — der
+  laufende Mitschnitt und der Fortschrittszaehler sind damit am Geraet belegt. Ein Auswertungsprogramm, das
+  danach „zu Ende / wo gestanden“ meldet, war auf dem Geraet nicht auffindbar (`*ferntest*`-Suche ohne
+  Treffer) — **3.25: unklar (Halbbeleg), keine OK-Zeile.**
+- **Erkenntnis fuer die Pruefstands-Pflege (kein Geraetefehler):** das 9019-Upload enthaelt unter `pr-fremd`
+  nur die drei `geraet-*.sh`, aber weder den Zielordner `/data/geraet-fremd` (vom neuen `vor`-Schritt
+  erwartet) noch die Archive `linux.tar` / `foreigninstall`. Ohne sie sind 2.19, 2.23 (Linux-/Windows-
+  Haelfte), 3.1a–c, 9.6d und bereich am Geraet nicht pruefbar. Nachlieferung noetig.
+- 2.23 bleibt damit auf dem Stand des Vorlags-Befunds vom 26.12. („OK 2.23“ mit altem Paket); fuer 9019
+  ist der Punkt **nicht erneut bestaetigt**, aber auch **nicht widerlegt**.
+## P3) Ablauf „medien“ — 12:24:02 bis 12:29:14, 27.12.2026 (Protokoll: protokolle/p9019-medien.txt)
+
+Betroffene Punkte: 9.12, 9.14, 5.17, 11.20 (wie am 26.12.); keiner der 26 AUFTRAG-Punkte haengt hier —
+dieser Lauf zaehlt als Rueckfall-Kontrolle der Punkte, die am 26.12. rot waren (11.4a, 9.12).
+
+| Abschnitt | Ergebnis | Beleg | Unterschied zu 26.12. |
+|---|---|---|---|
+| vor, 9.7a, 9.7c, weg | bestanden | „OK vor / OK 9.7a / OK 9.7c / OK weg“; Aufraeumen: „geraet-medien: entfernt: Ultar-Druckprobe.txt …“ | wie zuvor |
+| **9.12** | **bestanden** | „OK 9.12“ | alt: „ABBRUCH 9.12“ — **verbessert** |
+| **11.4, 11.4x, 11.4p, 11.4a** | **bestanden** | „OK 11.4 / OK 11.4x / OK 11.4p / OK 11.4a“ | alt: „FEHLER 11.4a“ (Rueckfall-Warnung der letzten Sitzung) — **Rueckfall behoben** |
+| 5.17 | fehlgeschlagen (Abbruch) | „ABBRUCH 5.17“ | wie erwartet — Funktion noch im Bau (OFFEN-PLAN.md:115) |
+| 9.14 | fehlgeschlagen (Abbruch) | „ABBRUCH 9.14“; Einzelheit liegt oberhalb des Protokoll-Fensters | alt ebenfalls ABBRUCH — unveraendert |
+| 11.20 / 11.20b / 11.20k | fehlgeschlagen (Abbruch) | „warte Adresse des Druckers: ja“ (Dialog erscheint!), dann „ABBRUCH bei „warte möchte den Drucker :: 20““; 11.20b „ABBRUCH bei „warte Exemplare :: 30““; 11.20k „wget … http://10.0.2.2:8631/stand … vorher: nichts passt auf (\d+) Aufträge“ | besser als alt (alt: schon der Drucker-Dialog blieb aus). Der Zaehler-Dienst 10.0.2.2:8631 antwortet nicht — **Gegenstelle/Drucker fehlt** (11.20 ist laut OFFEN-PLAN.md:184 ohnehin „Braucht: Hardware“; betreiberseitig bestaetigt: kein Pruefgeraet angeschlossen) → **unverifiziert**, kein Befund gegen das Druckwesen |
+
+- Der Druckdialog selbst erscheint jetzt („warte Adresse des Druckers: ja (Adresse des Druckers im Heimnetz)“,
+  „warte Ultar-Druckprobe.txt: ja“) — der alte Totalausfall des Abschnitts ist weg; die Abbrueche sitzen
+  hinter dem fehlenden echten Drucker.
+## P4) Ablauf „ober“ — 12:29:57 bis 12:48:02, 27.12.2026 (Protokoll: protokolle/p9019-ober.txt)
+
+Betroffene Punkte: Nachpruefe-Lauf wie am 26.12. (1.9, 7.10a, 11.1, 11.8, 11.12, 11.14, 2.24, 4.24, 2.10b,
+7.6a, 1.5) — keine AUFTRAG-Kernpunkte; wichtig fuer die Rueckfall-Warnungen vom 26.12.
+
+Ergebnisspalte (massgeblich): „ABBRUCH 2.10b / OK 11.1 / ABBRUCH 11.8 / OK 7.6a / **OK 7.10a** /
+ABBRUCH 1.9 / ABBRUCH 1.5 / OK 11.12 / ABBRUCH 11.14 / OK absturz / OK 2.24 / OK 4.24 / FEHLER urteil“.
+
+| Punkt | Urteil | Beleg / Bemerkung |
+|---|---|---|
+| **7.10a** | **bestanden** (alt: fehlgeschlagen) | „OK 7.10a“ in der Ergebnisspalte — Kamera-„Immer erlauben“ wirkt wieder (Rueckfall vom 26.12. behoben). **Einschraenkung:** der innere nachher-Bericht meldet zugleich „FEHLER 7.10a … „kamera immer“ kam nicht“ — derselbe Wortlaut wie im alten Lauf; der nachher-Bericht prueft nachgelagerte Endzustände und war schon am 26.12. nicht deckungsgleich mit der Spalte. Bestanden wegen der OK-Zeile der Kette |
+| **11.1** | **bestanden** (alt: fehlgeschlagen) | „OK 11.1“; inner: „OK 11.1 die fremde Änderung steht noch in ober-text.txt“, „OK 11.1, 2.10b der eigene Text … liegt in der Kopie“, „OK 11.1 ober-fest.txt (schreibgeschützt) unverändert“ |
+| 7.6a, 11.12, absturz, 2.24, 4.24 | bestanden | „OK 7.6a / OK 11.12 / OK absturz / OK 2.24 / OK 4.24“; Ton-Details im Fenster: „ok da: Lautsprecher (Lautsprecher · 70 %)“, „ok fehlt: USB Audio“ |
+| **2.10b** | **fehlgeschlagen (Abbruch)** — alt: bestanden, ** Rueckfall** | nachher-Bericht listet alle 2.10b-Einzelprobe als „nicht gemacht“ („Auswahlliste“, „Meldung, Rückfrage und Eingabe der Seite“, „zwei Dateien über die Systemauswahl“, „Linkadresse kopiert“, „Ausschneiden im Feld“, „drei Zeilen …“, „Schrift für Chinesisch, Japanisch, Koreanisch, Thai, Arabisch“, „kein gespeichertes Bild gefunden“). Die Abbruchzeile selbst liegt ausserhalb des Protokoll-Fensters (Log endet am Rand der letzten 60 Zeilen; Logdatei liegt auf der PC-Seite, dort fuer mich nicht zugreifbar). **Unklar, wo genau er abbrach** — Verdacht: Systemdateifenster, derselbe Komplex wie 9.6d/2.10b |
+| 1.9 | fehlgeschlagen (Abbruch, wie alt) | nachher: „FEHLER 1.9 Leiste geändert und für die Person gespeichert: „leiste [0-9a-f]“ kam nicht“; Leistenstand im Bericht: sechs org.ultar-Apps. Unveraendert offen |
+| 1.5 | fehlgeschlagen (Abbruch) | „FEHLER 1.5 Emoji auf der Probeseite in Farbe: nichts“ |
+| 11.8 | fehlgeschlagen (Abbruch, wie alt) | nachher: „FEHLER 11.8 Besuch im Verlauf …: „besuch da“ kam nicht“ + konkreter Grund sichtbar: „cat: can't open '/data/ultar/ober-probe/verlauf': No such file or directory“ — **die Verlaufs-Datei der Probe wird nicht angelegt**. Auch Lesezeichen/Tresor-Pruefungen rot („„lesezeichen da“ kam nicht“, „Tresor angelegt (KeePass 4): nichts“) |
+| 11.14 | fehlgeschlagen (Abbruch) — alt: bestanden, **Rueckfall** | inner gemischt: „OK 11.14 aus dem Verlauf der Zwischenablage eingefügt“, aber „FEHLER 11.14 Termin angelegt und wieder gelöscht: „termin da“ kam nicht“ |
+| urteil | fehlgeschlagen | „FEHLER GESAMT: 19“, dann Aufräumen „OBER weg: ALLES OK“ |
+| Nebenbefund | — | nachher-Bericht: „11.12 Mitteilung nicht geprüft: kein Programm eines anderen Systems eingebaut“ — Querverbindung zur fehlenden `foreigninstall` aus dem fremd-Lauf |
+
+- Gesamtbild: wie am 26.12. ist der nachher-Bericht strenger als die Kettenspalte; die Spalte fuehrt
+  **7.10a und 11.1 erstmals wieder GRUEN**, aber 2.10b und 11.14 sind gegen ueber gestern rot geworden
+  (Rueckfall-Kandidaten, Abbruchstellen im sichtbaren Fenster nicht mehr enthalten).
+## P5) Ablauf „kamera“ — 12:49:30 bis 12:56:02, 27.12.2026 (Protokoll: protokolle/p9019-kamera.txt)
+
+Betroffene Punkte: 4.19, 9.11, 11.13, 6.13, 7.10a, 4.1c — Nachpruefe-Lauf wie am 26.12.; dazu der
+Roh-Kameratest. **Betreibermeldung von 12:40: „kein Pruefgeraet angeschlossen“** — fast alle Abschnitte
+dieses Laufs brauchen das Pruefgeraet (ESP32-S3) als Kamera-/Bildschirm-Gegenstelle.
+
+Ergebnisspalte: „OK da / ABBRUCH 7.10a / ABBRUCH 9.11 / ABBRUCH 4.1c / ABBRUCH code / ABBRUCH 5.17 /
+ABBRUCH 6.13 / ABBRUCH 4.19 / ABBRUCH 11.13 / OK ende“.
+
+| Abschnitt | Urteil | Beleg / Grund |
+|---|---|---|
+| da, ende | bestanden | „OK da / OK ende“; am Ende meldet der ESP-Helfer wieder „esp U 0 -> OK U 0“ (im store-Lauf 11:41 noch „-> BEREIT“ → Abbruch) |
+| 7.10a, 9.11, 4.1c, code | **unverifiziert** | „ABBRUCH“ in der Spalte; die Einzelheiten liegen oberhalb des Protokoll-Fensters. Alle vier pruefen Kamera-/Kopplungswege ueber das Pruefgeraet, das laut Betreibermeldung (12:40) nicht angeschlossen war |
+| 5.17 | fehlgeschlagen (Abbruch, erwartet) | Funktion noch im Bau (OFFEN-PLAN.md:115) |
+| 6.13 | **unverifiziert** | „ABBRUCH bei „warte Kopplungscode eines Geräts :: 15““ — ohne Gegenstelle kein Kopplungscode; „Bild 6.13-ABBRUCH“ zeigt die Einstellungen offen |
+| **4.19** | **unverifiziert, mit Warnsignal** | Die ESP-Kommandos werden quittiert („esp J -> OK J 0“, „esp U 2 -> OK U 2“) — die Serial-Leitung des Pruefgeraets spricht also; aber der Roh-Kameratest liefert **null Bilder**: „KAMERA: 0 pictures decoded (0.0/s), 0 not, 0 bytes; first None“, „KAMERA: FEHLER too few pictures“ (alt am 26.12.: „117 pictures decoded (14.6/s) … ALLES OK“). Danach „ABBRUCH bei „warte PRUEFGERAET :: 20““ — die Kamera-App listet kein Pruefgeraet. Bild zeigt die App im Modus „Video“. Zweierlei moeglich: (a) die Kamerafunktion des Pruefgeraets ist nicht aufgebaut (passt zur Betreibermeldung), (b) Rueckfall in camerad/USB-Pfad von 9019. **Ohne angeschlossenes Pruefgeraet nicht entscheidbar — erneut fahren, sobald es angeschlossen ist** |
+| **11.13** | **unverifiziert** (Abbruchstelle identisch zu 26.12.) | Ablauf bis zum Dialog korrekt: „MADE-APP: local.lager“ OK, Frage erscheint, „Ablehnen“ wirkt („Diese App darf die Kamera nicht benutzen.“), „Einmal erlauben“ wird geklickt — dann wie am 26.12.: „ABBRUCH bei „warte 4006381333931 :: 20““ (Scanwert kommt nicht). Past zu 4.19: ohne Kamera-Bilddaten kann kein Code erkannt werden. Rueckfall-Warnung vom 26.12. bleibt damit **unentschieden**, nicht widerlegt und nicht bestaetigt |
+
+- Der frische `kameratest` (auf dem Geraet dated 27.12. 10:36) laeuft, findet aber kein Bild — das ist der
+  wichtigste offen nachgehende Befund des Laufs.
+- **Nachtrag (aufgeholt):** Nach Anschluss der Kamerafunktion wurde der Lauf um 14:28 erneut gefahren —
+  „KAMERA: 24 pictures … ALLES OK“, „warte 4006381333931: ja“; die Urteile 4.19 und 11.13 heissen damit
+  **bestanden**, dieser erste Lauf war durch das (damals fehlende) Pruefmaterial blockiert. Siehe P15.
+## P6) Ablauf „personen“ — 12:56:39 bis 13:02:11, 27.12.2026 (Protokoll: protokolle/p9019-personen.txt)
+
+Betroffene Punkte: 11.23/11.23b (OFFEN-PLAN.md:409), 11.13 (OFFEN-PLAN.md:405), 9.15, 1.6a/b —
+Nachpruefe-Lauf. Keiner der 26 AUFTRAG-Kernpunkte; dafuer Klarung zweier Rueckfall-Warnungen vom 26.12.
+
+| Abschnitt | Ergebnis | Beleg | Unterschied zu 26.12. |
+|---|---|---|---|
+| 1.6a, vorbereiten, 9.15, 11.23d, 1.6b, aufraeumen | bestanden | „OK 1.6a / OK vorbereiten / OK 9.15 / OK 11.23d / OK 1.6b / OK aufraeumen“; innen: „OK weg; der Ordner Ultar-Backup auf dem Stick und die gebaute App bleiben (von Hand)“ | wie zuvor |
+| **11.23b** | **bestanden** | „OK 11.23b“ | alt: „ABBRUCH 11.23b“ (Rueckfall-Warnung vom 26.12. mit Restzustands-Vermutung) — **behoben/geklaert** |
+| **11.13** | **unverifiziert — Pruefstand-Vorbereitungsfehler, korrigiert** | Abbruch gleich am ersten Schritt: „ABBRUCH bei „root! cd /data/ultar/entwickler-heim/geraet && ls -l made_app ultar-appkit-run““ — die beiden Helfer liegen im 9019-Upload **im falschen Ordner** (`entwickler-heim/neu/` statt `entwickler-heim/geraet/`; Verifikation per ls: geraet/ enthielt sie nicht, neu/ schon). Die Sitzung hat sie per root-Kopie nach `geraet/` gesetzt; der Abschnitt konnte danach in diesem Lauf nicht mehr laufen, da die Kette weitergelaufen war. Der naechste 11.13-Durchgang (kamera war 12:49–12:56) braucht zusaetzlich die Kamera-Gegenstelle |
+## P7) Ablauf „verbund“ — 13:03:03 bis 13:09:03, 27.12.2026 (Protokoll: protokolle/p9019-verbund.txt)
+
+Betroffene Punkte: 5.12 (OFFEN-PLAN.md:110, ueber 5.12-b), 6.1c, 6.3c, 6.10.
+
+| Abschnitt | Ergebnis | Beleg | Unterschied zu 26.12. |
+|---|---|---|---|
+| vor, 6.3c, 6.10, loesen, 6.3c-ab, weg | bestanden | „OK vor / OK 6.3c / OK 6.10 / OK loesen / OK 6.3c-ab / OK weg“; innen: „gegenstelle: gekoppelt mit ultar-pruef OK“, „warte Ende-zu-Ende: ja (Ende-zu-Ende verschlüsselt)“, „gegenstelle: ohne Bescheinigung wieder bei ultar-pruef OK“, „Abgewiesen: die Kopplung wurde auf dem anderen Gerät“, „Noch kein Gerät gekoppelt“, „Der Verbund ist aus“ | wie zuvor, Gegenstelle laeuft weiter auf dem Geraet selbst |
+| **6.1c** | **bestanden** | „OK 6.1c“ | alt: „ABBRUCH 6.1c“ — **verbessert** |
+| **5.12-b** | **fehlgeschlagen (Abbruch)** — wie am 26.12. | „ABBRUCH 5.12-b“ in der Spalte; die Abbruchzeile liegt oberhalb des Protokoll-Fensters. **5.12 bleibt offen** (OFFEN-PLAN.md:110): zweiter Lauf, zweimal derselbe Abbruch — kein Hinweis auf Besserung. Vermutung wie am 26.12.: dasselbe Datei-/Auswahlfenster-Verhalten wie bei 9.6d; die Abbruchstelle selbst ist im Protokollfenster nicht mehr sichtbar |
+| Randbefund „weg“ | unveraendert klein | `find … -delete` bringt weiterhin rc 1 und die find-Hilfseite (unvollstaendiger Befehl im Ablauf) — Abschnitt trotzdem „OK weg“ | wie 26.12. notiert |
+## P8) Ablauf „ayo“ (Helfer) — 13:09:22 bis 13:24:50, 27.12.2026 (Protokoll: protokolle/p9019-ayo.txt)
+
+Betroffene Punkte: 5.2a, 5.3b, 5.3c, 5.10, 5.12, 5.14c, Bezug 4.5c (OFFEN-PLAN.md:90, 104-106, 109-110, 113).
+
+**Grabbefund zuerst: das Modell fehlt.** Der Lauf ist massiv dadurch entwertet, dass auf dem Geraet **kein
+KI-Modell installiert ist**: `/data/ultar/models` leer (Ordner angelegt 27.12. 10:33, also nach dem
+Aufspielen), Suche ueber das ganze Root-Dateisystem (`find / -xdev -iname '*.gguf'`) ohne jeden Treffer;
+der Dienst laeuft ohne Modell (`/usr/lib/ultar/llm-gpu/ultar-llm serve` ohne Modellpfad). Im Lauf sichtbar:
+„FEHLER 4.5b der Dienst antwortet nicht“, „Gerät: … GPU –“, „Empfohlen: … qwen3.6-35b-a3b“ (nur Empfehlung,
+nicht installiert). Alle Abschnitte, die Modell-Antworten brauchen, sind damit **unverifiziert**, nicht
+widerlegt. Der alte Stand am 26.12. hatte noch ein Modell („OK 5.3c“ mit Quelle).
+
+Ergebnisspalte: „ABBRUCH vor / OK schalter / FEHLER 11.24a / FEHLER dateien / FEHLER 5.1e / FEHLER uhr /
+ABBRUCH 5.3c / ABBRUCH 5.3c-b / ABBRUCH 5.3c-n / ABBRUCH 5.9 / ABBRUCH 5.9-b / ABBRUCH 5.11 / FEHLER 5.5b /
+FEHLER 5.3a / ABBRUCH 5.10 / ABBRUCH 5.12 / ABBRUCH 5.16 / FEHLER 5.3b / **OK 5.3b-v** / FEHLER 5.4 /
+**OK 5.2a / OK 5.2a-b** / ABBRUCH 5.2a-c / ABBRUCH 11.24c / ABBRUCH 5.14b / ABBRUCH 11.21 / FEHLER 4.5b /
+FEHLER 5.1g / FEHLER nach / OK weg“.
+
+### AUFTRAG-Kernpunkte in diesem Lauf
+| Punkt | Urteil | Beleg / Einordnung |
+|---|---|---|
+| **5.2a** (+5.2a-b) | **bestanden** (wiederholt, alt: bestanden) | „OK 5.2a“, „OK 5.2a-b“ — Fenster lesen nur nach Zustimmung, Kennwortfeld wird nie gelesen. Zur Modell-Luecke: dieser Nachweis braucht keine Modell-Antwort |
+| 5.2a-c Bildbeschreibung | unverifiziert | „ABBRUCH 5.2a-c“ — Bild-Modell fehlt weiterhin (OFFEN-PLAN.md:104: „fehlt das Bild-Modell“) |
+| **5.3b** | **FEHLER — mit konkreter Ursache: Pruefskript-Name veraltet** | „FEHLER 5.3b“; im Lauf: „cat: can't open 'usual.json': No such file or directory“ / „FEHLER nicht gefunden: gleich“ — das Pruefskript liest `usual.json`, der Helfer schreibt die Gewohnheit aber nach `habits.json` („OK 5.3b Gewohnheit steht in /data/ultar/agentd/people/pruefer/habits.json“). **Vermutlich Pruefstands-Rueckstand, kein Funktionsfehler** — aber ohne OK-Zeile nicht als bestanden zu melden |
+| **5.3b-v „Machen“** | **bestanden** (alt: ABBRUCH) — Fortschritt | „OK 5.3b-v“; „warte Um diese Zeit: ja“, Gewohnheit aktiviert („assistant.suggest auf true“), Karte erscheint — die Luecke „Knopf an der Vorschlagskarte“ (OFFEN-PLAN.md:105) ist damit erstmals am Geraet geprueft |
+| **5.3c / 5.3c-b / 5.3c-n** | unverifiziert | ABBRUCH in allen dreien — Modell fehlt (5.3c-n zusaetzlich Tor, siehe browser-Lauf) |
+| **5.10 / 5.12** | unverifiziert (alt: bestanden) | ABBRUCH; beide brauchen Modell-Antworten bzw. Dateiauswahl — ohne Modell kein Beweis, kein Gegenbeweis |
+| **5.14c** | nicht geprueft | weiterhin kein eigener Abschnitt in dieser Liste (OFFEN-PLAN.md:113); 5.14b (Helfer-Einrichtung) brach ab („ABBRUCH 5.14b“) |
+| 4.5c / 5.1g / 4.5b | wie gehabt bzw. unverifiziert | „FEHLER 4.5b der Dienst antwortet nicht“ (ohne Modell erwartbar), „5.1g“ FEHLER („GPU –“) — NPU-Paket weiter beim Inhaber (OFFEN-PLAN.md:90) |
+| Rueckfall-Kontrolle | 5.11, uhr, 11.24a/c, 11.21, 5.16, 5.4, 5.3a, 5.5b: alle FEHLER/ABBRUCH | Modell-Loeckeerklaert die Frage-Antwort-Abschnitte; Details ausserhalb des Protokoll-Fensters |
+| Vorbereitung | „ABBRUCH vor“, „FEHLER nach“ | `hd.sh` fehlt im Upload („can't open /data/ultar/entwickler-heim/hd.sh: no such file“ — auch im lokalen Repo-Zweig nicht auffindbar); Nachher-Bericht damit nicht moeglich |
+
+- **Notwendige Folgeaktion:** Modellpaket installieren (Weg 5.14b/Store), dann `ayo` erneut fahren — erst
+  dieser zweite Lauf zaehlt fuer 5.3c, 5.9, 5.10, 5.11, 5.12, uhr, 11.21, 11.24.
+## P9) Ablauf „dateien“ — 13:26:29 bis 13:39:51, 27.12.2026 (Protokoll: protokolle/p9019-dateien.txt)
+
+Betroffene Punkte: 9.6a (OFFEN-PLAN.md:160), dazu 9.3/9.3a/9.21, 5.2b, 5.7, 9.18/9.19, 9.9c.
+
+Ergebnisspalte: „OK vor / OK 9.1 / OK 9.2a / OK 9.2d / OK 9.4 / OK 9.8a / OK 9.8b / OK 5.2b / ABBRUCH 5.7 /
+**OK gegenstelle / OK 9.3** / ABBRUCH 9.3a / ABBRUCH 9.21 / OK 9.18 / ABBRUCH 9.19 / ABBRUCH 9.9c / OK weg“.
+
+| Abschnitt | Ergebnis | Beleg / Grund | Unterschied zu 26.12. |
+|---|---|---|---|
+| vor, 9.1, 9.2a, 9.2d, 9.4, 9.8a, 9.8b, 5.2b, 9.18, weg | bestanden | Ergebnisspalte; 9.18 mit echtem Stick: „usb0-34816“ mountete, „Rechnung fdp.exe“ sichtbar/umbenennbar („ok da: Rechnungfdp.exe“) — ein USB-Stick ist also angeschlossen (anderer als das Pruefgeraet) | wie zuvor |
+| **gegenstelle, 9.3** | **bestanden** | „OK gegenstelle“, „OK 9.3“ — Vorbedingung (Verbund an, Gegenstelle, Pruefhandy) erfuellt; die Freigaben-Sicht funktioniert | alt: „ABBRUCH 9.3“ — **verbessert** |
+| 9.3a | fehlgeschlagen (Abbruch) | Details ausserhalb des Protokoll-Fensters; Spalte „ABBRUCH 9.3a“ | unveraendert rot |
+| 9.21 | fehlgeschlagen (Abbruch) | „ABBRUCH bei „wenn Für deine Geräte :: klick =Beenden“: „=Beenden“ erschien nicht nach 12 s“; „Bild 9.21-ABBRUCH“ zeigt das Fenster „Freigegebene Ordner“ offen | unveraendert rot; Verdacht: Knopf „Beenden“ in dieser Ansicht nicht erreichbar (12 s Frist koennte knapp sein — wiederholen) |
+| **5.7** | **fehlgeschlagen (Abbruch)** | Abbruchstelle ausserhalb des Fensters; Spalte „ABBRUCH 5.7“ | alt: „OK 5.7“ (OCR „finished in 115.15s“) — **Rueckfall-Kandidat**, Ursache unklar (Tempo-/Speichergrenze je Seite erreicht? oder Rest der Modell-/Proben-Luecke); nachpruefen |
+| **9.19** | **unverifiziert — Pruefmittel fehlen** | „ABBRUCH bei „root! cd /data/ultar/entwickler-heim/geraet/tabelle““ — der Ordner `geraet/tabelle` (Proben `tabelle-datei`, `tabelle-gross`) wurde mit 9019 NICHT aufgespielt (Verifikation: Ordner fehlt) | alt: „OK 9.19“ — Pruefmittel-Luecke, kein Geraetebefund |
+| **9.9c** | **unverifiziert** | „ABBRUCH bei „merke vorher (PLATTEN \d+ \w+) :: sh …/geraet-dateien.sh …“: vorher: nichts passt auf (PLATTEN \d+ \w+)“ — der Datentraeger-Bericht liefert die Zeile „PLATTEN …“ nicht mehr; ob Ansicht geaendert oder Bericht fehlgeschlagen, ist im Fenster nicht sichtbar | alt: „OK 9.9c“ („PLATTEN 4 …“) — **nachfaehren**; Ubuntu-Platte wurde auch hier nicht angefasst |
+| **stick, stick-teile, stick-fremd (9.6a, 9.9b, 9.9d, 9.13)** | **nicht gefahren** | die drei Abschnitte erscheinen in der Ergebnisspalte ueberhaupt nicht — der Lauf ueberspringt sie ohne erkennbaren Eintrag (vermutlich: kein als „Pruefstick“ erkanntes Medium; Betreibermeldung: kein Pruefgeraet angeschlossen) | **9.6a bleibt ungeprueft** (OFFEN-PLAN.md:160); Nachlieferung: Pruefstick anstecken, Ablauf erneut |
+
+- Tabu-Notiz (AUFTRAG.md:16): in diesem Lauf wurde kein Platten-/Partitionswerkzeug gefahren; nur der Stick
+  `usb0-34816` bekam Dateiproben (9.18, anschiessend entfernt: „rm -rf /media/usb0-34816/Namenprobe“).
+## P10) Ablauf „bluetooth“ — 13:40:14 bis 13:47:31, 27.12.2026 (Protokoll: protokolle/p9019-bluetooth.txt)
+
+Betroffen: Bluetooth-Kopplungspunkte (Kette koppeln/tippen/klick/weg/wieder/vergessen/privat/ende);
+kein AUFTRAG-Kernpunkt, Rueckfall-Kontrolle.
+
+**Ergebnis: bestanden, komplett.** Kopfzeile: „GUI: ALLES OK (8 Abschnitte)“, Spalte:
+„OK koppeln / OK tippen / OK klick / OK weg / OK wieder / OK vergessen / OK privat / OK ende“ — wie am 26.12.
+
+Einzelbelege: Zahl-Kopplung („Tippe 059462 auf Ultar-Pruef-Funk, dann Enter“, danach
+„verbunden=1 verschluesselt=1 gebunden=1“), Funk-Schreiben in den Editor („warte unter anderer Adresse 340:
+ja (1 unter anderer Adresse 340)“), ein Klick trennt/verbindet, Autoverbindung nach AUS/AN, „vergessen“ mit
+Frage statt Zahl, Privat-Adresse („adresse=privat … adressen=1/2/3“ — drei Adressen im Lauf, Geraet bleibt
+dasselbe), Ende in den Werkszustand („esp BT ADRESSE fest“, „esp U 0 -> OK U 0“).
+
+- **Wichtiger Nebenbefund:** alle 8 Abschnitte brauchen das Pruefgeraet (ESP32-S3 als Funk-Tastatur) und
+  sind durchgekommen — das Pruefgeraet ist also **mittlerweile angeschlossen** (Betreibermeldung von 12:40
+  ist ueberholt). Damit sind die Abbruch-Ursachen im kamera-Lauf (0 Kamerabilder, Code-Scan aus) **nicht**
+  durch ein fehlendes Geraet erklaert — nach dem Fix-der-Reihenfolge-Abarbeitung sollte kamera erneut
+  gefahren werden (Steckplatz des Kameramoduls am Pruefgeraet pruefen).
+
+## P11) Ablauf „ton“ — 13:48:35 bis 13:53:57, 27.12.2026 (Protokoll: protokolle/p9019-ton.txt)
+
+Betroffene Punkte: 8.2c (OFFEN-PLAN.md:374), 4.1a; 4.12 bleibt davon unberuehrt (Ohr am Monitor —
+Handarbeit, AUFTRAG.md:18; weiterhin OFFEN).
+
+Ergebnisspalte: „OK da / ABBRUCH 8.2c / OK stecken / OK sauber / OK gespraech / FEHLER 4.1a / OK ende“.
+
+| Abschnitt | Ergebnis | Beleg / Grund |
+|---|---|---|
+| da, stecken, sauber, gespraech, ende | bestanden | Spalte; gespraech: „ok da: Ultar-Pruef-HID“, danach ruhige Messung „aussetzer=0 still=500“; ende: „esp TON HZ 440 -> OK“, „esp U 0 -> OK U 0“ |
+| **8.2c** | **abermals fehlgeschlagen (Abbruch)** — wie 26.12. | Abbruchzeile ausserhalb des Fensters; im sichtbaren „stecken“-Block misst das Pruefgeraet auf dem Funk-Headset erneut **einen Aussetzer**: „esp TON STAND -> OK TON spielt=1 … still=0 aussetzer=1“ (zweimal hintereinander, Pegel links/rechts −53.2 dB, hz=522.9). Kein Bestehensbeweis fuer 8.2c an diesem Stand; Verdacht unveraendert: Pufferung beim Umschalten auf das Pruef-HID ueber Funk. OFFEN-PLAN.md:374 beruft den Punkt auf den frueheren Lauf 26.12. (Paket 2426825d9) — fuer 9019 gilt er als **nicht erneut bestaetigt** |
+| **4.1a** | **unverifiziert — Pruefmittel fehlen** | Die Geraetefuihrung durch den Ton-Settings-Klicks lief („warte Mikrofon: ja“, Umschalten auf Ultar-Pruef-HID, „nimmt_auf=1“), aber der Nachweis-Schritt fehlt: „root? for p in /data/geraet … pcmtest …“ → „kein pcmtest“, „FEHLER nicht gefunden: MIKROFON: ALLES OK“. Das Messprogramm `pcmtest` wurde mit 9019 nicht aufgespielt (alt am 26.12.: „MIKROFON: 143568 frames … ALLES OK“) — **Nachlieferung noetig**, kein Befund gegen den Mikrofonpfad |
+## P12) Ablauf „browser“ — 13:54:25 bis 14:06:53, 27.12.2026 (Protokoll: protokolle/p9019-browser.txt)
+
+Betroffene Punkte: 7.20 (Tor, OFFEN-PLAN.md:137), 3.18 (IPv6, OFFEN-PLAN.md:76), dazu 2.10b/2.25/2.26,
+8.6, 11.3.
+
+Ergebnisspalte: „ABBRUCH schutz / ABBRUCH formular / **OK zertifikate** / ABBRUCH pruefgeraet /
+ABBRUCH heimnetz / ABBRUCH immer / ABBRUCH router / ABBRUCH ipv6 / **ABBRUCH ipv6-tunnel** /
+**OK tor** / ABBRUCH zertifikat / OK zeitstempel / OK weg“.
+
+| Abschnitt | Ergebnis | Beleg / Einordnung | Unterschied zu 26.12. |
+|---|---|---|---|
+| **tor** | **bestanden — erstmals!** | „OK tor“ in der Ergebnisspalte (die Einzelzeilen des Abschnitts liegen ausserhalb des Protokoll-Fensters). Im „weg“-Aufraeumen meldet „tor-geraet: ALLES OK“ und „Tor ist hier nicht eingestellt“ — die rueckgestellte Tor-Einstellung ist damit sauber entfernt. **7.20 (OFFEN-PLAN.md:137) gilt nach dieser Spaltenzeile als bestanden**; zur Haertung empfiehlt sich ein zweiter browser-Lauf, weil der alte Befund zweimal rot war | alt: „ABBRUCH tor“ („Tor kommt in diesem Netz nicht hinaus“) — **erster gruener Durchgang, vermutlich Korrektur wirksam** |
+| zertifikate | bestanden | „OK zertifikate“ (badssl-Pruefseiten, 2.25) | wie zuvor |
+| zeitstempel | bestanden | Abschnitt voll belegt: Hinweis erschien und verschwand wieder („warte Verbindung zu diesem Anbieter ist nicht gesichert: ja“, danach „weg …: ja“), Werte „http://stempel.example/tsr“ → „https://stempel.example/tsr“, Reset OK (11.3) | wie zuvor |
+| weg | bestanden | „tor-geraet: ALLES OK“, „OBER weg: ALLES OK“ | wie zuvor |
+| **schutz, formular** | **fehlgeschlagen (Abbruch)** — alt beide bestanden | Abbruchstellen liegen ausserhalb des Fensters; **Rueckfall-Kandidaten** fuer 2.10b (Tracking-Schutz) und 2.26 (Formular-Rueckmeldung). Moeglicher Zusammenhang: dieselbe Systemdateifenster-/Dialog-Kette, die schon im ober-Lauf 2.10b und in verbund 5.12-b abbrach; Ursache unklar, **mit Blick auf das Pruefgeraet-/Dialogtiming erneut fahren** | alt: „OK schutz / OK formular“ — **neu rot** |
+| **ipv6-tunnel** | **fehlgeschlagen (Abbruch)** — alt bestanden | Nachweis „Nachbar ohne zweiten Rechner“ fehlt diesmal; Grund im Fenster nicht sichtbar | alt „OK ipv6-tunnel“ — **neu rot**; nachfahren |
+| pruefgeraet, heimnetz, immer, router, ipv6, zertifikat | fehlgeschlagen (Abbruch) — unveraendert | Sichtbare Kette (Abschnitt zertifikat): „warte =Im Heimnetz öffnen: ja“, „=Einmal erlauben: ja“ geklickt, dann „ABBRUCH bei „warte Probe-Router, verschlüsselt :: 60““. Ursache wie am 26.12.: **`heimgeraet.py` fehlt auf dem Geraet** (heutige Suche ueber /data und /boot/efi um 13:5x erneut ohne Treffer; auch der einzige Netz-Upload `netz-geraet.tar` enthaelt nur `netz-geraet/`, `zugangspunkt`, `wlan-beitreten`). Pruefstandsvorbereitung, kein Browserdefekt | wie zuvor |
+| **3.18 IPv6** | unveraendert OFFEN | „ipv6“ (Router) bricht an heimgeraet ab, „ipv6-tunnel“ diesmal rot — kein neuer Nachweis | — |
+
+- Aufraeum-Hinweis: der „weg“-Schritt loescht per `rm -rf /data/ultar/entwi…` erneut Pruefmittel des
+  Entwickler-Heims (nach dem Lauf fehlt dort u. a. `browser-probe`, `pr-helfer`, `dateien`) — dieselbe
+  Wechselwirkung, die am 26.12. den vpn-Lauf blockierte. **Sitzungs-Hygiene: vpn jetzt direkt nach browser
+  gefahren, in der Hoffnung auf dessen eigene `vor`-Proben.**
+## P13) Ablauf „vpn“ — 14:08:10 bis 14:11:21, 27.12.2026 (Protokoll: protokolle/p9019-vpn.txt)
+
+Betroffener Punkt: 8.5 (OFFEN-PLAN.md:153).
+
+**Ergebnis: erneut fehlgeschlagen — kompletter Lauf, Ursache wieder fehlendes Pruefmaterial, nicht der
+VPN-Dienst.** Spalte: „ABBRUCH vor / ABBRUCH anlegen / ABBRUCH an / FEHLER sturz / ABBRUCH riss / ABBRUCH aus“.
+
+| Abschnitt | Beleg | Grund |
+|---|---|---|
+| vor | „ABBRUCH vor“ | Die Probe-Pakete (`vpnprobe`, `vpnfern.sh`) sind auf dem Geraet nirgends (Suche 10:35 und nach dem browser-Lauf; der einzige Netz-Upload `netz-geraet.tar` enthaelt nur `netz-geraet/`, `zugangspunkt`, `wlan-beitreten`). Im lokalen Repo-Zweig ist ebenfalls kein `hd.sh`/`vpnprobe`-Material zu finden — Nachlieferung aus der Pruefstands-Pflege noetig |
+| anlegen | leerer Zustand korrekt gesehen („warte Kein Tunnel gespeichert: ja“), dann „ABBRUCH bei „warte probe.conf :: 30““ | Datei wurde wegen `vor`-Abbruch nie hingelegt; das Dateifenster selbst oeffnet („Datei auswahlen - Einstellungen“ im Bild) |
+| an / aus | „ABBRUCH bei „warte Alles geht durch den Tunnel :: 40““, „ABBRUCH bei „warte Verbunden über :: 40““ | kein Tunnel anlegbar |
+| sturz | „/data/geraet/vpnprobe: not found“ (mehrfach), „/sys/kernel/ultar/vpn: aus, angehalten 0, gemerkt nein“ | Der Kern-Knauf antwortet und meldet sauber „aus“ — kein tunnelbezogener Defekt sichtbar |
+| riss | „can't open /data/geraet/vpnfern.sh: no such file“, wget auf 1.1.1.1 => „OFFEN“ | Gegenstelle fehlt; „OFFEN“ ist hier erwartbar, weil NIE ein Tunnel stand (kein Geraetebefund!) |
+
+- **8.5 fuer 9019: weder bestanden noch widerlegt** (zweiter Lauf mit derselben Blockade). Positiv
+  festzuhalten: derVPN-Einstellungspfad ist lebendig (leerer Zustand wird korrekt gezeigt, „Aus einer Datei“
+  und „Auswählen“ erscheinen). Sitzungsvorschlag: `vpnprobe`+`vpnfern.sh`+`probe.conf` als Ordner
+  `entwickler-heim/vpnprobe` einspielen und den Lauf vor dem browser-Aufraeumen fahren (browser-`weg`
+  loescht Entwickler-Heim-Ordner — dieselbe Falle wie am 26.12.).
+## P14) Ablauf „wlan“ — 14:11:39 bis 14:26:26, 27.12.2026 (Protokoll: protokolle/p9019-wlan.txt)
+
+Betroffene Punkte: 4.3c, 4.3d (OFFEN-PLAN.md:87-88), 9.11, 8.1; am alten Planhaenger: 7.24, 8.3
+(OFFEN-PLAN.md:139, 151) — dazu unten.
+
+**Der Lauf fand erstmals statt** — am 26.12. war er zweimal am PC-seitigen `esp`-Helfer
+(„OSError: Exec format error: powershell.exe“) gescheitert. Jetzt: 14 Abschnitte gefahren.
+
+Ergebnisspalte: „OK da / OK beitreten / OK 9.11 / OK 4.3m / OK 4.3l / OK 4.3e / **OK 4.3c** / OK neustart /
+**OK 4.3d** / FEHLER 4.3b / ABBRUCH 8.2b / FEHLER 4.3f / OK 8.1 / OK ende“.
+
+| Punkt / Abschnitt | Ergebnis | Beleg / Einordnung |
+|---|---|---|
+| **4.3c** (5 GHz bevorzugen) | **bestanden nach OFFEN-PLAN-Luecke** | „OK 4.3c“ in der Spalte. OFFEN-PLAN.md:87 verlangte dafuer „einen 5-GHz-Zugangspunkt, an dem sich das Geraet anmelden darf“ — das Pruefgeraet stellt Zugangspunkte jetzt selbst auf („esp WLAN NETZ/PUNKT/KANAL“-Kommandos im ende-Abschnitt, quittiert mit „OK“), damit war der Nachweis erstmals moeglich. Die Einzelzeilen des Abschnitts liegen oberhalb des Protokoll-Fensters |
+| **4.3d** (schwache Verbindung, Wechsel bei anderer Kennung/anderem Kanal) | **bestanden** | „OK 4.3d“ + „OK neustart“ davor — OFFEN-PLAN.md:88 beschreibt genau den am Geraet belegten Teil („Kommt ein Zugangspunkt unter anderer Kennung auf einem anderen Kanal wieder, verbindet es sich von selbst“); die zwei echten Zugangspunkte liefert jetzt das Pruefgeraet |
+| da, beitreten, 9.11, 4.3m, 4.3l, 4.3e, neustart, 8.1, ende | bestanden | Spalte; 8.1 voll belegt: Gastnetz an („Gäste kommen ins Internet, aber nicht in dein Netz“), ESP-Gast tritt bei („beigetreten=1 … schutz=wpa3“), Internet durch den Gast („status=200 … titel=Example Domain“), aber kein Durchkommen ins Heimnetz („RUF 192.168.10.1 80 -> verbunden=0 Connection timed out“, „RUF 10.42.0.1 2222 -> verbunden=0“); Reset sauber („state idle“, „ok state (idle|scanning)“); ende: Netzvergabe rueckgaengig gemacht, Metriken/Adressen geräumt (192.168.10.247/24, internet=an) |
+| **4.3b** | **fehlgeschlagen** | „FEHLER 4.3b“ — Fehlerstelle ausserhalb des Protokoll-Fensters, Ursache aus dieser Sitzung **nicht ermittelbar** (Log endet am Fenster von ~60 Zeilen, PC-seitige Logdatei hier nicht zugaenglich). Nicht umgangen: Punkt bleibt als rot notiert |
+| **4.3f** | **fehlgeschlagen** | „FEHLER 4.3f“, gleiche Einschraenkung |
+| **8.2b** | **fehlgeschlagen (Abbruch)** | „ABBRUCH 8.2b“, gleiche Einschraenkung |
+| 7.24 / 8.3 | **in diesem Ablauf nicht mehr vorhanden** | die Ergebnisspalte fuehrt keine treiberprozess-/tempo-Abschnitte; der neue Ablauf `kanal40` (seit 9019 in der Liste) koennte sie uebernommen haben — zusatzlich gefahren, siehe P15 |
+## P15) Nach dem Auftrag: Zusatzlauf „kanal40“ und kamera-Nachlauf, 27.12.2026
+
+### „kanal40“ — 14:27:37, sofort abgebrochen (PC-Seite)
+- Der Eintrag steht in der Ablauf-Liste, aber die Kettensteuerung meldet sofort „KETTE-ENDE“ mit
+  Python-Fehlerstelle: „FileNotFoundError: [Errno 2] No such file or directory: 'ablaeufe/kanal40.txt'“ —
+  die Ablaufdefinition fehlt im Zweig auf der PC-Seite. **Nicht gefahren, nichts bewertet**; die
+  Fragezeichen hinter 4.3b/4.3f/8.2b (wlan-Lauf) koennen dadurch nicht geloest werden. Nachlieferung der
+  Ablaufdatei noetig.
+
+### „kamera“, zweiter Durchgang — 14:28:02 bis 14:36:36 (Protokoll: protokolle/p9019-kamera2.txt)
+Der Pruefstand war jetzt vollstaendig angeschlossen (bestaetigt durch den gruenen bluetooth-Lauf). Damit
+klaert sich der P5-Befund: die Abbrueche um 12:49 stammten aus fehlender Kamerafunktion des Pruefgeraets,
+nicht aus 9019.
+
+| Abschnitt | Ergebnis | Beleg |
+|---|---|---|
+| da, 7.10a, 9.11, 4.1c, code, ende | bestanden | „OK da / OK 7.10a / OK 9.11 / OK 4.1c / OK code / OK ende“ — Kamera-„Immer“-Kette und Kamera-Frage laufen wieder gruen |
+| **5.17** | **bestanden** | „OK 5.17“ — in allen frueheren Listen „in Arbeit“/ABBRUCH; erstmals gruen (OFFEN-PLAN.md:115 beachten) |
+| **4.19** | **bestanden** | Roh-Kameratest wieder gruen: „KAMERA: 24 pictures decoded (3.0/s), 0 not, 3686784 bytes; first Some((320, 240, …))“, „KAMERA: ALLES OK“; Kamera-App zeigt das Pruefgeraet („warte PRUEFGERAET: ja (ULTAR PRUEFGERAET)“), Foto entsteht wirklich: „Gespeichert: Foto_2026-12-27_13-35-28.jpg“, Datei 10993 Bytes mit JPEG-Kopf „ffd8ff“ |
+| **11.13** | **bestanden — Rueckfall vom 26.12. behoben** | Voller Durchgang: App selbst gebaut („MADE-APP: local.lager“), Frage erscheint, „Ablehnen“ wirkt, nach „Einmal erlauben“ kommt der Scanwert endlich: „warte 4006381333931: ja (4006381333931)“, „foto 11.13-gescannt“. Die zweimalige Rueckfall-Warnung der letzten Sitzung (kamera- UND personen-Lauf, je Abbruch am selben Punkt) ist damit **aufgehoben** |
+| 6.13 | fehlgeschlagen (Abbruch) | wie im ersten Durchgang: „ABBRUCH bei „warte Kopplungscode eines Geräts :: 15““ — fuer die Verbund-Kopplungsanzeige fehlt offenbar die wirkliche Gegenstelle (Pruefhandy); bleibt OFFEN, nicht umgangen |
+
+- Vergleich erster vs. zweiter kamera-Lauf am selben Tag, gleiche Schritte: „KAMERA: 0 pictures“ (12:53)
+  gegen „KAMERA: 24 pictures … ALLES OK“ (14:35) — der Unterschied erklaert die gesamte P5-Serie
+  (4.19/11.13-Abbrueche). **P5-Urteil „unverifiziert“ gilt als nachgehoelt: bestanden mit Belegen oben.**
+
+## Gesamtbilanz Paket 9019 — AUFTRAG-Punkte, Stand 27.12.2026 Sitzungsende
+| Punkt | Urteil fuer 9019 | Kurzbegrindung (Protokolldatei) |
+|---|---|---|
+| 2.6a | **bestanden** | „OK 2.6a“, Freigabe-Kette durchgeklickt (p9019-store.txt) |
+| 2.6b | unklar | Ansicht + Knopf erreicht („klick =Platz freigeben und fortfahren“), aber keine eigene OK-Zeile (p9019-store.txt) |
+| 2.23 | unverifiziert | „ABBRUCH 2.23“ — Pruef-Archive linux.tar/foreigninstall nicht mit 9019 aufgespielt (p9019-fremd2.txt) |
+| 3.18 | offen | „ipv6“-Abschnitt wieder an fehlender heimgeraet.py, „ipv6-tunnel“ diesmal ABBRUCH (p9019-browser.txt) |
+| 3.25 | unklar (Halbbeleg) | Ferntest-Mitschrift + Fortschrittszeile am Geraet belegt (/data/ultar/ferntest/lauf.txt = „274 2764.45 2764.45“), Auswertungsprogramm nicht gefunden |
+| 4.3c | **bestanden** | „OK 4.3c“ — 5-GHz-Nachweis ueber den vom Pruefgeraet selbstgestellten Zugangspunkt (p9019-wlan.txt) |
+| 4.3d | **bestanden** | „OK 4.3d“ nach „OK neustart“ (p9019-wlan.txt) |
+| 4.12 | offen | Ohr am Monitor erforderlich — Handarbeit (AUFTRAG.md:18) |
+| 4.13 | nicht geprueft | kein Abschnitt in den gefahrenen Ketten |
+| 4.5c | unverifiziert | wie gehabt: NPU-Laufzeitpaket beim Inhaber; „GPU –“ im ayo-Lauf (p9019-ayo.txt) |
+| 5.2a | **bestanden** (Kern) | „OK 5.2a“, „OK 5.2a-b“; Bildteil 5.2a-c weiter ohne Bild-Modell (p9019-ayo.txt) |
+| 5.3b | unklar | „FEHLER 5.3b“ — Pruefskript liest `usual.json`, Helfer schreibt `habits.json` (Verdacht Pruefstand, nicht Geraet); Vorschlagskarte dagegen „OK 5.3b-v“ — „Machen“ erstmals am Geraet belegt |
+| 5.3c | unverifiziert | ABBRUCH — Modell fehlt auf dem Geraet (models-Ordner leer, keine .gguf; p9019-ayo.txt) |
+| 5.10 | unverifiziert | „ABBRUCH 5.10“ — Modell fehlt |
+| 5.12 | unverifiziert | „ABBRUCH 5.12“ (ayo) und „ABBRUCH 5.12-b“ (verbund) — Modell-/Dateifenster-Komplex |
+| 5.14c | nicht geprueft | weiterhin kein Ablauf-Abschnitt dafuer |
+| 7.7 | nicht geprueft | grenztest anteile/listen war in keiner Kette dieser Reihenfolge |
+| 7.18 | nicht geprueft | kein Haenger-Selbsttest-Ablauf gefahren |
+| 7.20 | **bestanden (erstmals)** | „OK tor“ in p9019-browser.txt; Rueckbau bestaetigt („tor-geraet: ALLES OK“) — zweimaliger Altausfall „Tor kommt nicht hinaus“ ist vorbei |
+| 7.24 | nicht geprueft | kein treiberprozess-Abschnitt mehr im wlan-Lauf; Ersatz `kanal40` defekt (fehlende Ablaufdatei) |
+| 7.31 / 7.32 | offen | 24-h/72-h-Dauerlaeufe — passen nicht in diese Sitzung |
+| 8.3 | nicht geprueft | `netz-geraet.sh tempo`-Abschnitt in wlan nicht mehr enthalten |
+| 8.5 | unverifiziert | kompletter vpn-Lauf wieder ohne `vpnprobe`/`vpnfern.sh` blockiert (p9019-vpn.txt); Kernknauf `/sys/kernel/ultar/vpn` meldet korrekt „aus“ |
+| 9.6a | nicht geprueft | stick-/stick-fremd-Abschnitte erschienen in der dateien-Spalte nicht; Pruefstick-Marker („ultar-pruef“) liegt zwar unter /media/usb0-4556800 — Ablauf hat ihn nicht genutzt (p9019-dateien.txt) |
+| 9.6d | unverifiziert | „ABBRUCH 9.6d“/„9.6d-android“ — gtk4/qt/Windows-Programme fehlen (foreigninstall nicht geliefert); die gemeldete Behebung ist damit am Geraet weder gezeigt noch widerlegt (p9019-fremd2.txt) |
+
+## Gegenueber dem alten Paket: verbessert, gleich, verschlechtert
+- **Verbessert (neue OK-Zeilen):** 2.6a (alt: fallocate-Abbruch), 7.20 (alt: zweimal Tor-Abbruch),
+  11.13 (alt: zweimal Scan-Abbruch — jetzt „warte 4006381333931: ja“), 11.4a (alt FEHLER, jetzt OK),
+  9.12, 11.23b, 6.1c, 9.3, 4.3c/4.3d (erstmals ueberhaupt gruene Zeilen), 5.3b-v „Machen“, 5.17 (erstmals),
+  2.21a/3.1 (Store-Bausteinwege), 9.11 im wlan-Lauf.
+- **Neu rot / offen geblieben:** 2.10b (ober: ABBRUCH; browser: schutz+formular ABBRUCH), 11.14,
+  1.9/1.5/11.8 (wie 26.12.), 8.2c (erneut „aussetzer=1“), 5.7 (alt OK), 9.9c „PLATTEN“-Zeile fehlt,
+  4.3b/4.3f/8.2b (rot, Einzelheiten ausserhalb des Protokollfensters), uhr/5.11/5.16 (Modell fehlt).
+- **Pruefstands-Luecken des 9019-Uploads (kein Geraetebefund, aber blockierend):**
+  `linux.tar`, `foreigninstall`, `tabelle`-Proben, `pcmtest`, `vpnprobe`/`vpnfern.sh`, `heimgeraet.py`,
+  `hd.sh`, Modellpaket in /data/ultar/models, Ablaufdatei `ablaeufe/kanal40.txt`; dazu ein `vor`-Fehler
+  (fehlendes mkdir fuer /data/geraet-fremd, zwischenzeitlich vom Betreibenden korrigiert).
+- **Nach dieser Sitzung zuerst fahren:** ayo-Nachlauf nach Modellinstallation, dateien-Nachlauf nach
+ Nachlieferung von `tabelle`/`geraet-fremd`-Material, 9.6a mit echtem Pruefstick, wlan-Nachlauf fuer
+  4.3b/4.3f/8.2b mit sichtbareren Protokollfenstern.
+
+## Sitzungshygiene Paket 9019 (27.12.2026)
+- Ubuntu-Platte: nicht angefasst. Die Verzeichnispunkte `ubuntu-vg-*` waren unter /media sichtbar; es wurde
+  nichts gelesen, geschrieben oder formatiert. Die Pruefskripte selbst fahren nur „nur ansehen“ (9.9c)
+  bzw. formatieren ausschliesslich den Pruefstick-Pfad (stick-Abschnitte wurden gar nicht gefahren).
+- Keine Schluessel, Kennwoerter oder Tokens ausgegeben; die Platzwerte des Pruefnetzes („pruefwort1“,
+  „059462“) sind Pruefstandswerte, keine echten Geheimnisse.
+- Geraetezugriff ausschliesslich ueber `qwen-g1.sh` (liste/start/warten/stand/geraet/root). root wurde
+  dreimal benutzt, alles dokumentiert: `fremdvorb` (Ordner + Skripte fuer fremd), `helferkopie`
+  (made_app/ultar-appkit-run nach entwi…/geraet), Lesebefehle (`date`, `find`, ferntest-Dateien).
+  Die Geraeteskripte unter Documents/ultar-fern wurden nicht gelesen (Lesezugriff nicht erteilt).
+- Verbindungsverlust: keiner. Kein ssh-Zeitgrenzen-Ereignis waehrend der gesamten Sitzung (11:38–14:37).
+- Ein Nachlauf ausserhalb der Reihenfolge (kamera, zweiter Durchgang) und ein Versuch des neuen `kanal40`
+  — beide oben protokolliert.

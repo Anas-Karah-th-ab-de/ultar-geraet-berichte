@@ -1,0 +1,18 @@
+[claude-code:unrecognized_model] {"model":"auto","query_source":"sdk"}
+Sitzung abgeschlossen. Ergebnislage:
+
+**Durchgang:** Alle 14 aufgetragenen Abläufe sind in der vorgegebenen Reihenfolge gefahren und mit Protokollzeilen, Datum (27.12.2026) und OK/ABBRUCH-Belegen im neuen Abschnitt **„Paket 9019“ (P1–P15) in ERGEBNIS.md** vermerkt; Rohprotokolle liegen unter `protokolle/p9019-*.txt`. Verbindung durchgehend stabil (11:38–14:37), kein ssh-Abbruch. Ubuntu-Platte unberührt, root nur dreimal (zweimal Pruefmittel-Reparatur, einmal Suche) — alles dokumentiert.
+
+**Verbessert gegenüber dem alten Paket (jeweils mit OK-Zeile):**
+- **2.6a** erstmals „OK“ (alte fallocate-Blockade weg; 2.6b bleibt unklar — keine eigene OK-Zeile, obwohl „Platz freigeben“ erreicht wurde)
+- **7.20 Tor**: „OK tor“ — nach zwei frueheren Netzausfaellen erstmals gruen
+- **11.13 Kamera-Scan**: im Nachlauf (14:28) „warte 4006381333931: ja“ — der zweifache Rueckfall vom 26.12. ist behoben; 4.19 gleich mit („KAMERA: ALLES OK“)
+- **4.3c und 4.3d erstmals ueberhaupt geprueft und bestanden** (Pruefgeraet stellt die Zugangspunkte jetzt selbst)
+- Dazu rueckfallbereinigt: 11.4a, 9.12, 11.23b, 6.1c, 9.3, 5.3b-v („Machen“-Knopf), 5.17.
+
+**Nicht umgangen, sondern mit Ursache notiert:**
+- *Geraeteneue Defizite:* 2.10b (ober „ABBRUCH 2.10b“, browser „ABBRUCH schutz/formular“), 11.14, 5.7, 9.9c („PLATTEN“-Zeile fehlt), 8.2c (erneut „aussetzer=1“), 4.3b/4.3f/8.2b (rot; Einzelheiten liegen ausserhalb des 60-Zeilen-Protokollfensters — beim naechsten wlan-Lauf aufschluesseln).
+- *Pruefstands-Luecken des 9019-Uploads (blockieren 2.23, 3.1a–c, 9.6d, 9.19, 4.1a, 8.5, 3.18, 9.6a):* `linux.tar`/`foreigninstall`/`tabelle`-Proben/`pcmtest`/`vpnprobe`+`vpnfern.sh`/`heimgeraet.py`/`hd.sh` fehlen; **das KI-Modell ist gar nicht installiert** (`/data/ultar/models` leer, keine .gguf — deshalb fast der ganze ayo-Lauf unverifiziert); `ablaeufe/kanal40.txt` fehlt auf der PC-Seite (der neue Ablauf bricht sofort). Der `vor`-Schritt von fremd vergisst das `mkdir /data/geraet-fremd` (zwischenzeitlich von Ihnen behoben; Nachlauf 2.21a/zeit/angebot danach gruen).
+
+**Empfehlung naechster Sitzung:** Modell installieren → ayo-Nachlauf (5.3c/5.9/5.10/5.11/5.12/uhr), Pruefmittel nachliefern → fremd/dateien/ton/8.5-Nachlaeufe, 9.6a mit erkanntem Pruefstick, wlan-Nachlauf fuer 4.3b/4.3f/8.2b.
+rc=0

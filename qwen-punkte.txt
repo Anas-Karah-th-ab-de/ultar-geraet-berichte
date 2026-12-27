@@ -1,0 +1,19 @@
+[claude-code:unrecognized_model] {"model":"auto","query_source":"sdk"}
+Die Prüfung ist abgeschlossen; Ergebnis liegt in `ERGEBNIS-PUNKTE.md`, Rohbelege in `protokolle/punkte-evidenz-9019.txt`. Zusammenfassung:
+
+**Bestanden (OK-Zeile, Datum 27.12.2026, echtes Gerät G1/Paket 9019):**
+- **7.20 Tor** – „OK tor“ im heutigen browser-Lauf 13:54–14:06 (p9019-browser.txt:59), Rückbau „tor-geraet: ALLES OK“; erstmals grün nach zweimaligem Ausfall am 26.12.
+- **8.3 tempo-Messungen** – Kabel von mir heute zweimal gemessen: „netz-geraet: 140064536 Bytes in 287 s = 488 kB/s / FERTIG tempo“ (≈16:12) und zweiter Umlauf mit OK-Zeile „ok kabel tempo 532 kB/s :: netz-geraet.sh tempo … eth0“ (≈16:38); WLAN heute im wlan-Lauf („OK 4.3c“ = Abschnitt mit `netz-geraet.sh tempo … wlan0` und Prüfung ≥100 kB/s, ablaeufe/wlan.txt:105).
+- **5.3b** – nur für die in OFFEN-PLAN genannte Lücke („Machen“ an der Vorschlagskarte): „OK 5.3b-v“ 27.12. (p9019-ayo.txt:51). Wichtige Klarstellung: der Frühverdacht „Prüfskript liest veraltetes usual.json“ ist durch den Code widerlegt (`usual.rs` schreibt weiterhin `usual.json`, `habits.json` gehört nur zur Gewohnheit) — die heutige FEHLER-Zeile kam von der Modell-Lücke.
+
+**OFFEN mit Grund:**
+- **3.25** – Mitschrift live belegt (lauf.txt 1279→1280 im 10-s-Takt, kernlog.txt „uptime_ms …“), aber ein beurteilbarer abgeschlossener Lauf verlangt Laborkern-Direktstart via BootNext/USB-Stick = Fernsitzung kappen + Ubuntu-Seite anfassen → regelwidrig. **Warnung:** Betreiber-Schlusspfropf „21600 kalt“ startet die Maschine gegen 17:37 lokal kalt neu (erster Booteintrag = Ubuntu).
+- **5.3c, 5.10, 5.12, 9.6d** – Prüfstandslücken, keine Gerätebefunde: kein KI-Modell (`/data/ultar/models` leer), `hd.sh` nirgends (auch nicht im Zweig), Proben linux.tar/foreigninstall nicht mit 9019 aufgespielt. Nachfahren erst nach Nachlieferung.
+- **7.7** – `grenztest` (anteile, listen) ist im Paket 9019 nicht auf dem Gerät (find leer), kein Kreuzbau möglich.
+- **7.24** – ab Werk laufen nur die beiden Netzkarten als Prozess; WLAN/Ton-Umstellung写cht eine Startpartition-Schalterdatei + Neustart von außen (= Sitzungskappen/Ubuntu, verboten); Kill der LAN-Prozesse ohnehin regelwidrig.
+- **7.18 / 7.31** – Fehlerinjektion nur im Laborkern/QEMU bzw. Handarbeit am Gerät; 24-h-Lauf durch Sitzungsende ausgeschlossen.
+
+**Repo-Änderung (ungetestet, nichts committet):** `repo/tools/kern-test/geraet-treiberprozess.sh` — Eigenschutz verschärft: war die Sitzungskarte nicht auflösbar (`ultar_pci="-"`, kein `SSH_CONNECTION`), hätte das Skript den Prozess der eigenen Sitzungsnetzgruppe beendet; jetzt bricht es mit „FAIL … kein Treiberprozess wird beendet“ ab. Heute auf G1 real nachgewiesener Defekt, daher nicht am Gerät gefahren.
+
+Kein Test hat die Fernsitzung gekappt; Ubuntu-Platte, G2 und Secure Boot blieben unberührt; nichts committet/gepusht.
+rc=0
